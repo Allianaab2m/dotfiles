@@ -11,6 +11,12 @@
     settings = {
       experimental-features = "nix-command flakes";
       max-jobs = 8;
+
+      # cache.nixos.org から NAR を落とす途中でストールすると，既定値 300 秒ぶん
+      # まるごと待たされて direnv / nix develop が固まったように見える．
+      # 短くしておけば offset から再開されるのですぐ復帰する．
+      stalled-download-timeout = 20;
+      connect-timeout = 5;
     };
 
     settings = {
@@ -24,7 +30,11 @@
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "ab2m.cachix.org-1:gQOvR3a+Ttk401dA5hf/i8LvwanRFrtt7TUc7u2/lto="
       ];
-      trusted-users = [ "root" "@wheel" ] ++ lib.optional pkgs.stdenv.isDarwin "@admin";
+      trusted-users = [
+        "root"
+        "@wheel"
+      ]
+      ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin "@admin";
     };
   };
 
@@ -43,5 +53,4 @@
       udev-gothic-nf
     ];
   };
-
 }

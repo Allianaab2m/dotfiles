@@ -2,9 +2,9 @@
   programs.ghostty = {
     enable = true;
     package =
-      if pkgs.stdenv.isLinux then
+      if pkgs.stdenv.hostPlatform.isLinux then
         pkgs.ghostty
-      else if pkgs.stdenv.isDarwin then
+      else if pkgs.stdenv.hostPlatform.isDarwin then
         pkgs.brewCasks.ghostty
       else
         throw "Unsupported platform ${pkgs.stdenv.hostPlatform}";
@@ -16,8 +16,8 @@
       theme = "Catppuccin Mocha";
       window-theme = "ghostty";
 
-      background-opacity = 0.50;
-      background-blur-radius = 10;
+      background-opacity = 0.70;
+      background-blur-radius = 20;
 
       macos-titlebar-style = "transparent";
 

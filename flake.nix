@@ -35,9 +35,6 @@
       url = "github:BatteredBunny/brew-api";
       flake = false;
     };
-    nix-claude-code = {
-      url = "github:ryoppippi/nix-claude-code";
-    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -54,7 +51,6 @@
       nix-darwin,
       home-manager,
       brew-nix,
-      nix-claude-code,
       nix-index-database,
       llm-agents,
       ...

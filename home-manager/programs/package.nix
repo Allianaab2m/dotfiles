@@ -20,7 +20,6 @@ let
     wget
     zellij
     lefthook
-    zscroll
     postgresql
     viu
     yt-dlp
@@ -29,6 +28,7 @@ let
     zbar
     ghostscript
     pure-prompt
+    nh
   ];
   # Language runtimes
   dev = with pkgs; [
@@ -53,7 +53,7 @@ let
     stripe-cli
     # opencode
     wireguard-tools
-    claude-code
+    # release-plz
   ];
   # Language server, formatter
   lsp = with pkgs; [
@@ -68,7 +68,12 @@ let
     typos-lsp
   ];
   llm = with pkgs; [
+    llm-agents.claude-code
     llm-agents.codex
+    llm-agents.herdr
+    llm-agents.hunk
+    llm-agents.tuicr
+    llm-agents.pi
   ];
 in
 {

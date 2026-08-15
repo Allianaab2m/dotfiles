@@ -7,7 +7,6 @@
       font-feature = "calt, ss02, ss04, cv11, cv08";
       font-thicken = true;
 
-      theme = "Catppuccin Mocha";
       window-theme = "ghostty";
 
       background-opacity = 0.70;

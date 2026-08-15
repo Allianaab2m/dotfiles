@@ -1,6 +1,7 @@
 {
   imports = [
     ./bat.nix
+    ./catppuccin.nix
     ./claude-code.nix
     ./delta.nix
     ./direnv.nix

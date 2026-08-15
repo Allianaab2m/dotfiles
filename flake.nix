@@ -42,6 +42,10 @@
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
     };
+    catppuccin = {
+      url = "github:catppuccin/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -75,7 +79,10 @@
               # 既存のファイルとぶつかったら上書きせずに退避する
               backupFileExtension = "hm-backup";
               extraSpecialArgs = { inherit inputs; };
-              sharedModules = [ nix-index-database.homeModules.default ];
+              sharedModules = [
+                nix-index-database.homeModules.default
+                inputs.catppuccin.homeModules.catppuccin
+              ];
               users.alliana.imports = [
                 ./home-manager
                 ./home-manager/hosts/marisa

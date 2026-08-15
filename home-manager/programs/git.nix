@@ -37,9 +37,6 @@
       ghq = {
         user = "Allianaab2m";
       };
-      core = {
-        pager = "delta";
-      };
     };
     signing = {
       key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFLmR7uSY/Aj8w5VeojtLp8w0ba4tQnUIOzoe8GMkvsM";

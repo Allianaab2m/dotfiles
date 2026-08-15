@@ -2,7 +2,6 @@
 let
   # CLI Tools
   misc = with pkgs; [
-    delta
     fd
     ripgrep
     fzf

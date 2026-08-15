@@ -1,14 +1,26 @@
-{ pkgs, lib, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./brew.nix
     ./omniwm.nix
     ./system.nix
-    ./services
   ];
 
   nix = {
     optimise.automatic = true;
+
+    # brew-nix の cask は版ごとに数百 MB あり，古い世代が古い版を抱えたままになる．
+    # 世代を定期的に捨てて /nix/store を homebrew と同程度に保つ．
+    gc = {
+      automatic = true;
+      interval = {
+        Weekday = 0;
+        Hour = 3;
+        Minute = 0;
+      };
+      options = "--delete-older-than 14d";
+    };
+
     settings = {
       experimental-features = "nix-command flakes";
       max-jobs = 8;
@@ -18,9 +30,7 @@
       # 短くしておけば offset から再開されるのですぐ復帰する．
       stalled-download-timeout = 20;
       connect-timeout = 5;
-    };
 
-    settings = {
       extra-substituters = [
         "https://cache.numtide.com"
         "https://nix-community.cachix.org"
@@ -34,8 +44,8 @@
       trusted-users = [
         "root"
         "@wheel"
-      ]
-      ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin "@admin";
+        "@admin"
+      ];
     };
   };
 

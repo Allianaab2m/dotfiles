@@ -15,6 +15,13 @@ vim.lsp.config("*", {
 	root_markers = { ".git" },
 })
 
+vim.filetype.add({
+	extension = {
+		mbt = "moonbit",
+		mbti = "moonbit",
+	},
+})
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(args)
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
@@ -47,4 +54,8 @@ vim.lsp.enable({
 	"gopls",
 	"gleam",
 	"ruby_lsp",
+	"emela",
+	"rust_analyzer",
+	"moonbit_lsp",
+	"fallow",
 })

@@ -24,7 +24,9 @@ jobs:
         uses: ./.github/actions/setup-nix
         with:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          skipPush: ${{ github.event_name == 'pull_request' }}
+          # 自動 push は closure ごと上げるので brew-nix の cask まで載って容量を食う．
+          # push は最後のステップで cask を除いて明示的に行う．
+          skipPush: true
 
       - name: Build devShell
         run: nix develop --show-trace -c true
@@ -36,6 +38,23 @@ jobs:
       - name: Build darwinConfigurations
         # .#darwinConfigurations.${自分の定義しているアトリビュート名}.system に変更
         run: nix build --show-trace --no-link .#darwinConfigurations.marisa.system
+
+      - name: Push to Cachix (without brew-nix casks)
+        # cask はベンダーの dmg/zip を展開しただけで，キャッシュしても速くならない．
+        # cask とそれに依存するパスを除けば，残りの集合は closure が閉じているので
+        # cachix push が cask を巻き込むことはない．
+        if: github.event_name != 'pull_request'
+        run: |
+          roots=$(nix build --no-link --print-out-paths \
+            .#homeConfigurations.marisa.activationPackage \
+            .#darwinConfigurations.marisa.system)
+          casks=$(nix eval --raw .#homeConfigurations.marisa --apply 'hc:
+            toString (map (p: p.outPath) (builtins.filter
+              (p: builtins.match ".*/casks\\.nix:[0-9]+" (p.meta.position or "") != null)
+              hc.config.home.packages))')
+          nix-store -qR $roots | sort -u \
+            | comm -23 - <(nix-store -q --referrers-closure $casks | sort -u) \
+            | cachix push ab2m
 
       - name: Print disk usage
         run: df -h

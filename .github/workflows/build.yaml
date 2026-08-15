@@ -31,10 +31,6 @@ jobs:
       - name: Build devShell
         run: nix develop --show-trace -c true
 
-      - name: Build homeConfigurations
-        # .#homeConfigurations.${自分の定義しているアトリビュート名}.activationPackage に変更
-        run: nix build --show-trace --no-link .#homeConfigurations.marisa.activationPackage
-
       - name: Build darwinConfigurations
         # .#darwinConfigurations.${自分の定義しているアトリビュート名}.system に変更
         run: nix build --show-trace --no-link .#darwinConfigurations.marisa.system
@@ -45,13 +41,11 @@ jobs:
         # cachix push が cask を巻き込むことはない．
         if: github.event_name != 'pull_request'
         run: |
-          roots=$(nix build --no-link --print-out-paths \
-            .#homeConfigurations.marisa.activationPackage \
-            .#darwinConfigurations.marisa.system)
-          casks=$(nix eval --raw .#homeConfigurations.marisa --apply 'hc:
+          roots=$(nix build --no-link --print-out-paths .#darwinConfigurations.marisa.system)
+          casks=$(nix eval --raw .#darwinConfigurations.marisa.config.home-manager.users.alliana --apply 'hc:
             toString (map (p: p.outPath) (builtins.filter
               (p: builtins.match ".*/casks\\.nix:[0-9]+" (p.meta.position or "") != null)
-              hc.config.home.packages))')
+              hc.home.packages))')
           nix-store -qR $roots | sort -u \
             | comm -23 - <(nix-store -q --referrers-closure $casks | sort -u) \
             | cachix push ab2m

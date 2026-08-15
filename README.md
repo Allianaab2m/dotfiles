@@ -19,7 +19,8 @@ curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix 
   sh -s -- install
 ```
 
-then, run `nix run nixpkgs#home-manager -- switch --flake .#{hostname}`.
+then, run `sudo nix run nix-darwin -- switch --flake .#{hostname}`.
+home-manager runs as a nix-darwin module, so this also applies the user configuration.
 
 ## Usage
 
@@ -27,7 +28,7 @@ See also: [Taskfile.yaml](https://github.com/Allianaab2m/dotfiles/blob/main/Task
 
 ### Upgrade
 
-Runs `nix flake update`, `home-manager switch` and `nix-garbage-collect --delete-old`
+Runs `nix flake update` and `darwin-rebuild switch`
 
 ```sh
 task up
@@ -45,18 +46,11 @@ task update
 task gc
 ```
 
-### home-manager switch
+### Switch
+
+Applies both nix-darwin and home-manager.
 
 ```sh
-task hmsw
-```
-
-### nix-darwin switch
-
-> [!NOTE]
-> It works only macOS(darwin) devices.
-
-```sh
-task darwin-sw
+task sw
 ```
 

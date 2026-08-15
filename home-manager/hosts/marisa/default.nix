@@ -1,6 +1,9 @@
 # Marisa - Apple M3 MacBook Air 13"
-{ pkgs, ... }:
-rec {
+{ config, pkgs, ... }:
+let
+  home = config.home.homeDirectory;
+in
+{
   imports = [
     ./cask.nix
     ./git.nix
@@ -14,17 +17,13 @@ rec {
 
   home.activation = {
     updateLinks = ''
-      export ROOT="${home.homeDirectory}/dotfiles"
-      ln -snf "$ROOT/config/atcoder-cli-nodejs" "${home.homeDirectory}/.config/"
-      ln -sf "${pkgs.jdk21}/Library/Java/JavaVirtualMachines/zulu-21.jdk" "${home.homeDirectory}/Library/Java/JavaVirtualMachines/"
+      export ROOT="${home}/dotfiles"
+      ln -snf "$ROOT/config/atcoder-cli-nodejs" "${home}/.config/"
+      ln -sf "${pkgs.jdk21}/Library/Java/JavaVirtualMachines/zulu-21.jdk" "${home}/Library/Java/JavaVirtualMachines/"
     '';
   };
 
-  home = {
-    username = "alliana";
-    homeDirectory = "/Users/${home.username}";
-    stateVersion = "25.11";
-  };
+  home.stateVersion = "25.11";
 
   # Remove `Last login:` prompt
   home.file.".hushlogin" = {

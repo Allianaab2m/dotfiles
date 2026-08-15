@@ -65,16 +65,22 @@
       # marisa: M3 MacBook Air 13"
       darwinConfigurations.marisa = nix-darwin.lib.darwinSystem {
         inherit system;
-        modules = [ ./nix-darwin ];
-      };
-
-      homeConfigurations.marisa = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        extraSpecialArgs = { inherit inputs; };
         modules = [
-          nix-index-database.homeModules.default
-          ./home-manager
-          ./home-manager/hosts/marisa
+          ./nix-darwin
+          home-manager.darwinModules.home-manager
+          {
+            home-manager = {
+              useUserPackages = true;
+              # 既存のファイルとぶつかったら上書きせずに退避する
+              backupFileExtension = "hm-backup";
+              extraSpecialArgs = { inherit inputs; };
+              sharedModules = [ nix-index-database.homeModules.default ];
+              users.alliana.imports = [
+                ./home-manager
+                ./home-manager/hosts/marisa
+              ];
+            };
+          }
         ];
       };
 

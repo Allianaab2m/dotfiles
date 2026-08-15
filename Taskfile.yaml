@@ -1,28 +1,20 @@
 version: '3'
 
-env:
-  OS: '{{OS}}'
-
 vars:
   HOSTNAME:
-    sh: hostname
+    sh: hostname -s
 
 tasks:
   up:
     cmds:
       - nix flake update
-      - nix --accept-flake-config run nixpkgs#home-manager -- switch --flake .#{{.HOSTNAME}}
-      - nix-collect-garbage --delete-old
+      - task: sw
   update:
     cmds:
       - nix flake update
-  hmsw: # home-manager switch
+  sw: # nix-darwin switch (home-manager is a nix-darwin module)
     cmds:
-      - nix --accept-flake-config run nixpkgs#home-manager -- switch --flake .#{{.HOSTNAME}}
+      - sudo darwin-rebuild switch --flake .#{{.HOSTNAME}}
   gc:
     cmds:
-      - nix-collect-garbage --delete-old
-  darwin-sw: # nix-darwin switch
-    platforms: [darwin]
-    cmds:
-      - nix --accept-flake-config run nix-darwin -- switch --flake .#{{.HOSTNAME}}
+      - sudo nix-collect-garbage --delete-old

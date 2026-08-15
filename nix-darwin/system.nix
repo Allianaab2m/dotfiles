@@ -1,5 +1,7 @@
 { ... }:
 {
+  users.users.alliana.home = "/Users/alliana";
+
   system = {
     primaryUser = "alliana";
     stateVersion = 5;

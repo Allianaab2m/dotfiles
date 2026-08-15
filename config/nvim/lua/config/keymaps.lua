@@ -19,6 +19,33 @@ if vim.env.HERDR_ENV ~= "1" then
 	map("n", "<C-l>", "<C-w>l", { desc = "Go to Right Window", remap = true })
 end
 
+-- Resize window with <C-w>+ - < >, then keep pressing + - < > without the
+-- prefix. Any other key leaves the mode and is processed as usual.
+local resize_cmds = {
+	["+"] = "resize +2",
+	["-"] = "resize -2",
+	[">"] = "vertical resize +4",
+	["<"] = "vertical resize -4",
+}
+for key, cmd in pairs(resize_cmds) do
+	map("n", "<C-w>" .. key, function()
+		for _ = 1, vim.v.count1 do
+			vim.cmd(cmd)
+		end
+		while true do
+			vim.cmd.redraw()
+			local ok, c = pcall(vim.fn.getcharstr)
+			if not ok or not resize_cmds[c] then
+				if ok and c ~= "\27" then
+					vim.api.nvim_feedkeys(c, "m", false)
+				end
+				return
+			end
+			vim.cmd(resize_cmds[c])
+		end
+	end, { desc = "Resize Window (repeatable)" })
+end
+
 -- jj, JJ, jk, JK => <Esc>
 map("i", "jj", "<Esc>")
 map("i", "JJ", "<Esc>")

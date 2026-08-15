@@ -8,6 +8,40 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 	end,
 })
 
+vim.opt.conceallevel = 2
+vim.opt.concealcursor = "" -- 挿入中は元の文字に戻る
+
+vim.api.nvim_create_autocmd({ "FileType" }, {
+	pattern = { "typescript", "javascript", "typescriptreact" },
+	callback = function()
+		local function ch(cp)
+			return vim.fn.nr2char(cp)
+		end
+		local function rule(name, pat, cp)
+			vim.cmd(string.format("syntax match %s /%s/ conceal cchar=%s", name, pat, ch(cp)))
+		end
+
+		local eff = [[\(Effect\.\)\@<=]]
+
+		-- 既存
+		rule("EffectPipe", [[\.pipe]], 0xF074)
+		rule("VimEffectGeneric", [[Effect\ze\.]], 0x1D53C)
+		rule("Yield", [[yield\*\s]], 0x2728)
+
+		-- gen の function*
+		rule("EffGenFn", [[\(\.gen(\)\@<=function\*]], 0x0192)
+
+		-- モジュール名
+		rule("ModLayer", [[Layer\ze\.]], 0x1D543)
+		rule("ModSchema", [[Schema\ze\.]], 0x1D54A)
+		rule("ModOption", [[Option\ze\.]], 0x1D546)
+		rule("ModCause", [[Cause\ze\.]], 0x2102)
+
+		-- Tag / Service
+		rule("EffTag", [[\.\(Tag\|Service\)\@=\zs\(Tag\|Service\)\>]], 0xF02B)
+	end,
+})
+
 -- Vim 標準のインデントスクリプトがない言語だけ treesitter に任せる
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "nix", "moonbit" },

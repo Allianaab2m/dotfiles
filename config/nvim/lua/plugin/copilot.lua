@@ -3,14 +3,10 @@ return {
   cmd = "Copilot",
   event = "InsertEnter",
   opts = {
-    suggestion = {
-      enabled = true,
-      auto_trigger = true,
-      hide_during_completion = true,
-      keymap = {
-        accept = "<Tab>"
-      }
-    },
+    -- 候補は blink-cmp-copilot 経由で blink.cmp の補完メニューに出す。
+    -- copilot 自身の ghost text / panel を有効にすると <Tab> と ghost text が
+    -- blink.cmp と二重になるため無効化する。
+    suggestion = { enabled = false },
+    panel = { enabled = false },
   },
 }
-

@@ -3,7 +3,11 @@ return {
   "saghen/blink.cmp",
   cond = not is_vscode(),
   event = "VeryLazy",
-  dependencies = { "rafamadriz/friendly-snippets", "xzbdmw/colorful-menu.nvim" },
+  dependencies = {
+    "rafamadriz/friendly-snippets",
+    "xzbdmw/colorful-menu.nvim",
+    { "giuxtaposition/blink-cmp-copilot", dependencies = { "zbirenbaum/copilot.lua" } },
+  },
 
   version = "1.*",
 
@@ -11,7 +15,17 @@ return {
     keymap = { preset = "super-tab" },
 
     sources = {
-      default = { "lsp", "path", "snippets", "buffer" },
+      -- copilot は ghost text ではなく補完メニューの一項目として出す。
+      -- copilot.lua 側の suggestion は無効にしてあるので <Tab> と ghost text は競合しない。
+      default = { "lsp", "path", "snippets", "buffer", "copilot" },
+      providers = {
+        copilot = {
+          name = "copilot",
+          module = "blink-cmp-copilot",
+          score_offset = 100,
+          async = true,
+        },
+      },
     },
 
     completion = {

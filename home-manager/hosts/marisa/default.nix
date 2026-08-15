@@ -1,31 +1,15 @@
 # Marisa - Apple M3 MacBook Air 13"
-{
-  lib,
-  config,
-  pkgs,
-  homeManager,
-  inputs,
-  ...
-}:
-let
-  symlink = config.lib.file.mkOutOfStoreSymlink;
-in
+{ pkgs, ... }:
 rec {
   imports = [
-    ./alacritty.nix
-    ./aerospace.nix
     ./cask.nix
     ./git.nix
-    ./ghostty.nix
-    ./sketchybar.nix
     ./zsh.nix
   ];
 
   home.packages = with pkgs; [
-    jankyborders
     jdk21
     ibm-plex
-    # raycast
   ];
 
   home.activation = {

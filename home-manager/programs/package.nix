@@ -16,11 +16,8 @@ let
     _1password-cli
     curl
     unzip
-    xdg-utils
     wget
-    zellij
     lefthook
-    postgresql
     viu
     yt-dlp
     ffmpeg
@@ -38,12 +35,7 @@ let
     uv
     typst
     graphviz
-    jdk
-    turso-cli
-    # mise
     tex-fmt
-    coursier
-    sleek
     google-cloud-sdk
     pulumi
     pulumi-esc
@@ -51,16 +43,11 @@ let
     cloudflared
     tree-sitter
     stripe-cli
-    # opencode
     wireguard-tools
-    # release-plz
   ];
   # Language server, formatter
   lsp = with pkgs; [
     vtsls
-    pyright
-    black
-    isort
     nil
     nixfmt
     lua-language-server

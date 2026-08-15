@@ -1,11 +1,4 @@
-{
-  inputs,
-  outputs,
-  lib,
-  config,
-  pkgs,
-  ...
-}:
+{ inputs, ... }:
 {
   imports = [
     ./programs
@@ -13,8 +6,6 @@
 
   nixpkgs = {
     overlays = [
-      # inputs.fenix.overlays.default
-      # inputs.jj-starship.overlays.default
       (_f: p: {
         yt-dlp = p.yt-dlp.overridePythonAttrs (o: {
           # don't use gnome keyring

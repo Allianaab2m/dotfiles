@@ -1,4 +1,9 @@
-{ pkgs, config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 {
   programs.neovim = {
     enable = true;
@@ -13,7 +18,6 @@
       typescript-language-server
       gopls
       nil
-      pyright
       stylua
       nixfmt
     ];

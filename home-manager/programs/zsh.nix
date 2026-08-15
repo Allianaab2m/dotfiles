@@ -26,8 +26,9 @@
     envExtra = ''
       . "$HOME/.cargo/env"
 
+      # Node や pnpm などの言語ツールチェーンは mise で入れる
       export PATH="$HOME/.local/share/mise/shims:$PATH"
-      export PATH="$PATH:/Users/alliana/.turso"
+
     '';
     initContent = ''
       autoload -U promptinit; promptinit

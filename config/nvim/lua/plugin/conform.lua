@@ -17,7 +17,6 @@ return {
 			html = { "prettier" },
 			css = { "prettier" },
 			markdown = { "prettier" },
-			sql = { "sleek" },
 			gleam = { "gleam" },
 			moonbit = { "moon_fmt" },
 		},

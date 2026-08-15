@@ -83,6 +83,8 @@
       gush = "git push";
       gul = "git pull";
       g = "git";
+      sw = "nh darwin switch";
+      up = "nh darwin switch -u";
     };
   };
 }

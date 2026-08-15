@@ -2,6 +2,7 @@
 {
   imports = [
     ./brew.nix
+    ./nh.nix
     ./omniwm.nix
     ./system.nix
   ];
@@ -14,18 +15,6 @@
 
   nix = {
     optimise.automatic = true;
-
-    # brew-nix の cask は版ごとに数百 MB あり，古い世代が古い版を抱えたままになる．
-    # 世代を定期的に捨てて /nix/store を homebrew と同程度に保つ．
-    gc = {
-      automatic = true;
-      interval = {
-        Weekday = 0;
-        Hour = 3;
-        Minute = 0;
-      };
-      options = "--delete-older-than 14d";
-    };
 
     settings = {
       experimental-features = "nix-command flakes";

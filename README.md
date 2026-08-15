@@ -24,33 +24,30 @@ home-manager runs as a nix-darwin module, so this also applies the user configur
 
 ## Usage
 
-See also: [Taskfile.yaml](https://github.com/Allianaab2m/dotfiles/blob/main/Taskfile.yaml)
+Day-to-day operations go through [nh](https://github.com/nix-community/nh).
+`programs.nh.flake` points `NH_FLAKE` at this repository, so these work from any directory.
+nh shows a diff of what changes before it activates, and asks for sudo only for activation.
+
+### Switch
+
+Applies both nix-darwin and home-manager (zsh abbreviation: `sw`).
+
+```sh
+nh darwin switch
+```
 
 ### Upgrade
 
-Runs `nix flake update` and `darwin-rebuild switch`
+Updates all flake inputs, then switches (zsh abbreviation: `up`).
 
 ```sh
-task up
-```
-
-### Update
-
-```sh
-task update
+nh darwin switch -u
 ```
 
 ### Garbage collection
 
-```sh
-task gc
-```
-
-### Switch
-
-Applies both nix-darwin and home-manager.
+`programs.nh.clean` runs `nh clean all` periodically. To run it by hand:
 
 ```sh
-task sw
+nh clean all --keep-since 14d --keep 3
 ```
-

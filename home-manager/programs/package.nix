@@ -24,7 +24,6 @@ let
     zbar
     ghostscript
     pure-prompt
-    nh
   ];
   # Language runtimes
   dev = with pkgs; [

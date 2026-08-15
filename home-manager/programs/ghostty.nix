@@ -1,13 +1,7 @@
 { pkgs, ... }: {
   programs.ghostty = {
     enable = true;
-    package =
-      if pkgs.stdenv.hostPlatform.isLinux then
-        pkgs.ghostty
-      else if pkgs.stdenv.hostPlatform.isDarwin then
-        pkgs.brewCasks.ghostty
-      else
-        throw "Unsupported platform ${pkgs.stdenv.hostPlatform}";
+    package = pkgs.brewCasks.ghostty;
     settings = {
       font-family = "\"PlemolJP35 Console NF\"";
       font-feature = "calt, ss02, ss04, cv11, cv08";

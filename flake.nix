@@ -56,88 +56,35 @@
       ...
     }@inputs:
     let
-      inherit (self) outputs;
-      flakeRoot = ./.;
-      homeManager = /${flakeRoot}/home-manager;
-      systems = [
-        "x86_64-linux"
-        "aarch64-darwin"
-      ];
-      forAllSystems = nixpkgs.lib.genAttrs systems;
+      system = "aarch64-darwin";
+      pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
+      formatter.${system} = pkgs.nixfmt;
 
-      # nix-darwin
-      darwinConfigurations = {
-        marisa = nix-darwin.lib.darwinSystem {
-          system = "aarch64-darwin";
-          modules = [
-            ./nix-darwin/default.nix
-          ];
-        };
+      # marisa: M3 MacBook Air 13"
+      darwinConfigurations.marisa = nix-darwin.lib.darwinSystem {
+        inherit system;
+        modules = [ ./nix-darwin ];
       };
 
-      homeConfigurations = {
-        # youmu: Ubuntu 24.04.1 + WSL2 (Host: Windows 11 23H2)
-        youmu-wsl = home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          extraSpecialArgs = {
-            inherit
-              inputs
-              outputs
-              flakeRoot
-              homeManager
-              ;
-          };
-          modules = [
-            nix-index-database.homeModules.default
-            ./home-manager
-            ./home-manager/hosts/youmu-wsl
-          ];
-        };
-
-        # reimu: Ubuntu 24.04.1 + WSL2 (Host: Windows 11 23H2)
-        reimu-wsl = home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          extraSpecialArgs = {
-            inherit
-              inputs
-              outputs
-              flakeRoot
-              homeManager
-              ;
-          };
-          modules = [
-            nix-index-database.homeModules.default
-            ./home-manager
-            ./home-manager/hosts/reimu-wsl
-          ];
-        };
-
-        # marisa: macOS 15(Darwin)
-        marisa = home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.aarch64-darwin;
-          extraSpecialArgs = { inherit inputs outputs; };
-          modules = [
-            nix-index-database.homeModules.default
-            ./home-manager/default.nix
-            ./home-manager/hosts/marisa/default.nix
-          ];
-        };
+      homeConfigurations.marisa = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        extraSpecialArgs = { inherit inputs; };
+        modules = [
+          nix-index-database.homeModules.default
+          ./home-manager
+          ./home-manager/hosts/marisa
+        ];
       };
 
-      devShells.aarch64-darwin.default =
-        let
-          pkgs = nixpkgs.legacyPackages.aarch64-darwin;
-        in
-        pkgs.mkShellNoCC {
-          packages = with pkgs; [
-            lua-language-server
-            vim-language-server
-            yaml-language-server
-            nil
-          ];
-        };
+      devShells.${system}.default = pkgs.mkShellNoCC {
+        packages = with pkgs; [
+          lua-language-server
+          vim-language-server
+          yaml-language-server
+          nil
+        ];
+      };
     };
 }

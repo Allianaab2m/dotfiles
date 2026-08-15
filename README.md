@@ -9,8 +9,6 @@ Manage with [Nix](https://nixos.org), [home-manager](https://github.com/nix-comm
 | Device | Hostname | OS | System |
 |  --    |   --     | -- |  --    |
 | M3 MacBook Air 13" | marisa | macOS 15.2 (Sequoia) | aarch64-darwin |
-| Desktop / Ryzen 5 5500 + GeForce RTX 4060 | youmu-wsl | Ubuntu 24.04.1 (on WSL2) | x86_64-linux |
-| Laptop / Core i7-1195G7 | reimu-wsl | Ubuntu 24.04.1 (on WSL2) | x86_64-linux |
 
 ## Setup
 

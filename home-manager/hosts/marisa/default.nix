@@ -1,5 +1,5 @@
 # Marisa - Apple M3 MacBook Air 13"
-{ pkgs, dotfiles, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./cask.nix
@@ -11,8 +11,6 @@
     jdk21
     ibm-plex
   ];
-
-  xdg.configFile."atcoder-cli-nodejs".source = dotfiles.link "config/atcoder-cli-nodejs";
 
   # /usr/libexec/java_home から見えるようにする
   home.file."Library/Java/JavaVirtualMachines/zulu-21.jdk".source =

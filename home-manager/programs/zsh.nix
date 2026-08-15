@@ -24,7 +24,6 @@
       la = "eza --icons always --classify always --all";
       ll = "eza --icons always --long --all --git";
       tree = "eza --icons always --classify always --tree --git-ignore";
-      acc = "pnpm acc";
       dot = "cd ~/dotfiles";
       rm = "echo 'rm is disabled. Use trash instead.'";
     };

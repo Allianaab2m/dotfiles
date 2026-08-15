@@ -1,18 +1,16 @@
+{ config, ... }:
+let
+  home = config.home.homeDirectory;
+in
 {
-  programs.zsh = {
-    envExtra = ''
-      export PATH=$PATH:/Users/alliana/.local/bin
-      export PATH=$PATH:/Users/alliana/Library/Android/sdk/platform-tools
-      export PATH=$PATH:/opt/homebrew/bin
-      export PNPM_HOME=/Users/alliana/Library/pnpm
-      export PATH=$PATH:$PNPM_HOME
-      export PATH=$PATH:/Users/alliana/.moon/bin
-      export PATH=/Users/alliana/.opencode/bin:$PATH
-      export PATH=/Users/alliana/.emela/bin:$PATH
-      export PATH=$PATH:/Applications/Ghostty.app/Contents/MacOS
+  home.sessionVariables.PNPM_HOME = "${home}/Library/pnpm";
 
-      # source /opt/homebrew/Caskroom/gcloud-cli/latest/google-cloud-sdk/path.zsh.inc
-      # source /opt/homebrew/Caskroom/gcloud-cli/latest/google-cloud-sdk/completion.zsh.inc
-    '';
-  };
+  # Nix で入れていない言語ツールやインストーラ経由のコマンド
+  home.sessionPath = [
+    "${home}/.emela/bin"
+    "${home}/.opencode/bin"
+    "${home}/.moon/bin"
+    "${home}/Library/pnpm"
+    "${home}/Library/Android/sdk/platform-tools"
+  ];
 }

@@ -1,9 +1,14 @@
-{ config, ... }:
+{ config, dotfiles, ... }:
 {
   # The prompt reads this through config/zsh/gh-pr-status.zsh; the symlink is so
   # it can also be run by hand.
-  home.file.".local/bin/gh-pr-status".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/bin/gh-pr-status";
+  home.file.".local/bin/gh-pr-status".source = dotfiles.link "config/bin/gh-pr-status";
+
+  home.sessionPath = [
+    # Node や pnpm などの言語ツールチェーンは mise で入れる
+    "${config.home.homeDirectory}/.local/share/mise/shims"
+    "${config.home.homeDirectory}/.cargo/bin"
+  ];
 
   programs.zsh = {
     enable = true;
@@ -23,17 +28,14 @@
       dot = "cd ~/dotfiles";
       rm = "echo 'rm is disabled. Use trash instead.'";
     };
+    # ~/.local/bin にはインストーラが置いた claude などがあるので，Nix の版より後ろに置く
     envExtra = ''
-      . "$HOME/.cargo/env"
-
-      # Node や pnpm などの言語ツールチェーンは mise で入れる
-      export PATH="$HOME/.local/share/mise/shims:$PATH"
-
+      export PATH="$PATH:$HOME/.local/bin"
     '';
     initContent = ''
       autoload -U promptinit; promptinit
       prompt pure
-      source ${config.home.homeDirectory}/dotfiles/config/zsh/gh-pr-status.zsh
+      source ${dotfiles.root}/config/zsh/gh-pr-status.zsh
       function _fzf_cd_ghq() {
         FZF_DEFAULT_OPTS="''${FZF_DEFAULT_OPTS} --reverse --height=50%"
         local root="$(ghq root)"
@@ -59,25 +61,20 @@
       zle -N _fzf_cd_ghq
       bindkey "^g" _fzf_cd_ghq
 
-      source /Users/alliana/.zsh/plugins/ni/ni.zsh
+      [ -f "$HOME/.zsh/plugins/ni/ni.zsh" ] && source "$HOME/.zsh/plugins/ni/ni.zsh"
 
-      # PROJECT IDをプロンプトの右側に表示
-      is_first=true
+      # gcloud のプロジェクト ID をプロンプトの右側に出す
       function gcp_project_id() {
-        if [ -f "$HOME/.config/gcloud/active_config" ]; then
-          gcp_profile=$(cat $HOME/.config/gcloud/active_config)
-          project_id=$(awk '/project/{print $3}' $HOME/.config/gcloud/configurations/config_$gcp_profile)
-
-          if "''${is_first}"; then
-            is_first=false
-            RPROMPT=''${RPROMPT}%F{039}''\'''\${project_id}'%f
-          fi
+        local active="$HOME/.config/gcloud/active_config"
+        local conf project_id
+        if [ -f "$active" ]; then
+          conf="$HOME/.config/gcloud/configurations/config_$(<"$active")"
+          [ -f "$conf" ] && project_id=$(awk '/^project/{print $3}' "$conf")
         fi
+        RPROMPT="''${project_id:+%F{039}$project_id%f}"
       }
       autoload -Uz add-zsh-hook
       add-zsh-hook precmd gcp_project_id
-
-      eval "$(direnv hook zsh)"
     '';
     zsh-abbr.abbreviations = {
       ga = "git add";

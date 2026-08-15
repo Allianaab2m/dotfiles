@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 let
   tools = [
     "tailscale-app"
@@ -19,6 +19,9 @@ let
   ];
 in
 {
+  # brew のコマンドは Nix の版より後ろに置く
+  environment.systemPath = lib.mkAfter [ "/opt/homebrew/bin" ];
+
   homebrew = {
     enable = true;
     onActivation = {

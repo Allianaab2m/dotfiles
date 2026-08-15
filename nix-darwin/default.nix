@@ -2,6 +2,7 @@
 {
   imports = [
     ./brew.nix
+    ./omniwm.nix
     ./system.nix
     ./services
   ];

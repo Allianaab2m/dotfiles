@@ -8,7 +8,6 @@ let
     "parsec"
     "raycast"
     "wireshark-app"
-    "cursor"
   ];
   keybind = [
     "karabiner-elements"
@@ -32,12 +31,6 @@ in
       # --force / --force-cleanup / $HOMEBREW_ASK が必須になったため付与する。
       extraFlags = [ "--force-cleanup" ];
     };
-    taps = [
-      "encoredev/tap"
-    ];
     casks = tools ++ keybind ++ msoffice;
-    brews = [
-      "encoredev/tap/encore"
-    ];
   };
 }

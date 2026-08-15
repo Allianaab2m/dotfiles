@@ -6,12 +6,10 @@ let
     "1password"
     "orbstack"
     "parsec"
-    "raycast"
     "wireshark-app"
   ];
   keybind = [
     "karabiner-elements"
-    "homerow"
   ];
   msoffice = [
     "microsoft-word"

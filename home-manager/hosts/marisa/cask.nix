@@ -1,12 +1,5 @@
-{
-  lib,
-  config,
-  pkgs,
-  homeManager,
-  inputs,
-  ...
-}:
-let 
+{ pkgs, ... }:
+let
   browser = with pkgs.brewCasks; [
     arc
     (google-chrome.overrideAttrs (oldAttrs: {
@@ -37,6 +30,7 @@ let
     inkscape
     raspberry-pi-imager
     obs
+    raycast
     jordanbaird-ice
     battery
     keycastr
@@ -44,13 +38,13 @@ let
 in
 {
   home.packages =
-    browser ++
-    note ++
-    dev ++
-    keybind ++
-    communication ++
-    misc ++ 
-    [
+    browser
+    ++ note
+    ++ dev
+    ++ keybind
+    ++ communication
+    ++ misc
+    ++ [
       pkgs.brewCasks."visual-studio-code@insiders"
     ];
 }

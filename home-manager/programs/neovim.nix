@@ -1,7 +1,7 @@
 {
   pkgs,
-  config,
   lib,
+  dotfiles,
   ...
 }:
 {
@@ -27,19 +27,14 @@
   # workspace instead of nesting a new one. With no server reachable the shim
   # execs a plain nvim, so it stays a valid $EDITOR outside herdr too.
   home.sessionVariables = {
-    EDITOR = "${config.home.homeDirectory}/dotfiles/config/bin/nvim-open";
-    VISUAL = "${config.home.homeDirectory}/dotfiles/config/bin/nvim-open";
+    EDITOR = "${dotfiles.root}/config/bin/nvim-open";
+    VISUAL = "${dotfiles.root}/config/bin/nvim-open";
   };
 
-  home.file.".local/bin/nvim-open".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/bin/nvim-open";
+  home.file.".local/bin/nvim-open".source = dotfiles.link "config/bin/nvim-open";
+  home.file.".local/bin/herdr-nvim-tab".source = dotfiles.link "config/bin/herdr-nvim-tab";
 
-  home.file.".local/bin/herdr-nvim-tab".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/bin/herdr-nvim-tab";
-
+  # programs.neovim が init.lua を生成しないようにして，設定ディレクトリごと dotfiles を指す
   xdg.configFile."nvim/init.lua".enable = lib.mkForce false;
-
-  home.activation.linkNvimConfig = config.lib.dag.entryAfter [ "writeBoundary" ] ''
-    ln -snf "${config.home.homeDirectory}/dotfiles/config/nvim" "${config.home.homeDirectory}/.config/nvim"
-  '';
+  xdg.configFile."nvim".source = dotfiles.link "config/nvim";
 }

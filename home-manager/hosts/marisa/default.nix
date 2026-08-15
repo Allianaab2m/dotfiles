@@ -1,8 +1,5 @@
 # Marisa - Apple M3 MacBook Air 13"
-{ config, pkgs, ... }:
-let
-  home = config.home.homeDirectory;
-in
+{ pkgs, dotfiles, ... }:
 {
   imports = [
     ./cask.nix
@@ -15,13 +12,11 @@ in
     ibm-plex
   ];
 
-  home.activation = {
-    updateLinks = ''
-      export ROOT="${home}/dotfiles"
-      ln -snf "$ROOT/config/atcoder-cli-nodejs" "${home}/.config/"
-      ln -sf "${pkgs.jdk21}/Library/Java/JavaVirtualMachines/zulu-21.jdk" "${home}/Library/Java/JavaVirtualMachines/"
-    '';
-  };
+  xdg.configFile."atcoder-cli-nodejs".source = dotfiles.link "config/atcoder-cli-nodejs";
+
+  # /usr/libexec/java_home から見えるようにする
+  home.file."Library/Java/JavaVirtualMachines/zulu-21.jdk".source =
+    "${pkgs.jdk21}/Library/Java/JavaVirtualMachines/zulu-21.jdk";
 
   home.stateVersion = "25.11";
 

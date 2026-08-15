@@ -1,10 +1,16 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [
     ./brew.nix
     ./omniwm.nix
     ./system.nix
   ];
+
+  nixpkgs = {
+    hostPlatform = "aarch64-darwin";
+    overlays = import ../overlays.nix inputs;
+    config.allowUnfree = true;
+  };
 
   nix = {
     optimise.automatic = true;

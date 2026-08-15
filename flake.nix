@@ -64,12 +64,13 @@
 
       # marisa: M3 MacBook Air 13"
       darwinConfigurations.marisa = nix-darwin.lib.darwinSystem {
-        inherit system;
+        specialArgs = { inherit inputs; };
         modules = [
           ./nix-darwin
           home-manager.darwinModules.home-manager
           {
             home-manager = {
+              useGlobalPkgs = true;
               useUserPackages = true;
               # 既存のファイルとぶつかったら上書きせずに退避する
               backupFileExtension = "hm-backup";

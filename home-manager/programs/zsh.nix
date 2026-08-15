@@ -83,8 +83,9 @@
       gush = "git push";
       gul = "git pull";
       g = "git";
-      sw = "nh darwin switch";
-      up = "nh darwin switch -u";
+      # 差分を見てから適用するか選ぶ．-H は LocalHostName と flake の名前が違うので明示する
+      sw = "nh darwin switch -H marisa --ask --diff always";
+      up = "nh darwin switch -H marisa -u --ask --diff always";
     };
   };
 }

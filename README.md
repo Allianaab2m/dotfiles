@@ -33,7 +33,7 @@ nh shows a diff of what changes before it activates, and asks for sudo only for 
 Applies both nix-darwin and home-manager (zsh abbreviation: `sw`).
 
 ```sh
-nh darwin switch
+nh darwin switch -H marisa --ask --diff always
 ```
 
 ### Upgrade
@@ -41,7 +41,7 @@ nh darwin switch
 Updates all flake inputs, then switches (zsh abbreviation: `up`).
 
 ```sh
-nh darwin switch -u
+nh darwin switch -H marisa -u --ask --diff always
 ```
 
 ### Garbage collection

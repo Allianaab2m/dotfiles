@@ -59,6 +59,8 @@
     pam = {
       services = {
         sudo_local.touchIdAuth = true;
+        # herdr などのマルチプレクサの中からでも Touch ID を出せるようにする
+        sudo_local.reattach = true;
         sudo_local.watchIdAuth = true;
       };
     };

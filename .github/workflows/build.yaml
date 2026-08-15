@@ -3,7 +3,7 @@ name: Build for macOS
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - "**.nix"
       - "flake.lock"

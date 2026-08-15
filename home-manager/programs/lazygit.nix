@@ -1,26 +1,18 @@
 {
-  pkgs,
-  config,
-  ...
-}:
-let
-  enableXdgConfig = !pkgs.stdenv.hostPlatform.isDarwin || config.xdg.enable;
-  configDir =
-    if enableXdgConfig then
-      config.xdg.configHome
-    else
-      "${config.home.homeDirectory}/Library/Application Support";
-
-  configFile = "${configDir}/lazygit/config.yml";
-in
-{
-  config.programs.lazygit = {
+  programs.lazygit = {
     enable = true;
     settings = {
       gui = {
         nerdFontsVersion = "3";
         spinner = {
-          frames = ["" "" "" "" "" ""];
+          frames = [
+            ""
+            ""
+            ""
+            ""
+            ""
+            ""
+          ];
           rate = 100;
         };
       };

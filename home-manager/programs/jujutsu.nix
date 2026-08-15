@@ -1,15 +1,9 @@
-{
-  pkgs,
-  ...
-}:
+{ config, ... }:
 {
   programs.jujutsu = {
     enable = true;
-    settings = {
-      user = {
-        email = "56180684+Allianaab2m@users.noreply.github.com";
-        name = "Alliana";
-      };
+    settings.user = {
+      inherit (config.programs.git.settings.user) name email;
     };
   };
 }

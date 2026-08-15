@@ -9,8 +9,7 @@
       export PATH=$PATH:/Users/alliana/Library/Application\ Support/Coursier/bin
       export PATH=$PATH:/Users/alliana/.moon/bin
       export PATH=/Users/alliana/.opencode/bin:$PATH
-
-      alias gtr='git gtr'
+      export PATH=/Users/alliana/.emela/bin:$PATH
 
       # source /opt/homebrew/Caskroom/gcloud-cli/latest/google-cloud-sdk/path.zsh.inc
       # source /opt/homebrew/Caskroom/gcloud-cli/latest/google-cloud-sdk/completion.zsh.inc

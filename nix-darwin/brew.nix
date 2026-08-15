@@ -37,7 +37,6 @@ in
     ];
     casks = tools ++ keybind ++ msoffice;
     brews = [
-      "git-gtr"
       "encoredev/tap/encore"
     ];
   };

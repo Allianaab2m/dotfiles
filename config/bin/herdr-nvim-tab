@@ -1,0 +1,46 @@
+#!/bin/sh
+# prefix+e: go to this workspace's editor.
+#
+# type = "pane" in config.toml opens a temporary zoomed pane that swallows the
+# current view and dies with the command. This opens a real tab instead, and
+# when an editor is already live in this workspace it just focuses that tab, so
+# the key means "go to my editor" rather than "start another one".
+#
+# Bound with type = "shell", which runs detached: nothing would show a failure,
+# hence the log.
+set -eu
+
+log=${XDG_CACHE_HOME:-$HOME/.cache}/herdr-nvim-tab.log
+exec 2>>"$log"
+
+herdr_bin=${HERDR_BIN_PATH:-herdr}
+cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/nvim
+workspace=${HERDR_WORKSPACE_ID:-}
+
+# Both responses carry the field once in the object we want, so the first match
+# is the right one (root_pane holds pane_id; tab and root_pane agree on tab_id).
+json_field() {
+	grep -o "\"$1\":\"[^\"]*\"" | head -1 | sed 's/^[^:]*:"//; s/"$//'
+}
+
+# 1. An editor is already serving this workspace: go there.
+sock=$cache_dir/herdr-$workspace.sock
+tab_file=$cache_dir/herdr-$workspace.tab
+if [ -n "$workspace" ] && [ -S "$sock" ] && [ -r "$tab_file" ]; then
+	if nvim --server "$sock" --remote-expr 1 >/dev/null 2>&1; then
+		exec "$herdr_bin" tab focus "$(cat "$tab_file")"
+	fi
+fi
+
+# 2. Otherwise open a tab where the caller is standing and start nvim in it.
+cwd=$("$herdr_bin" pane current 2>/dev/null | json_field foreground_cwd || true)
+[ -n "${cwd:-}" ] && [ -d "$cwd" ] || cwd=$HOME
+
+response=$("$herdr_bin" tab create --label nvim --focus --cwd "$cwd")
+pane=$(printf '%s' "$response" | json_field pane_id || true)
+if [ -z "${pane:-}" ]; then
+	printf '%s herdr-nvim-tab: no pane id in %s\n' "$(date -u +%FT%TZ)" "$response" >&2
+	exit 1
+fi
+
+exec "$herdr_bin" pane run "$pane" nvim

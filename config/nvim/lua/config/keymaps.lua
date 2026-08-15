@@ -8,11 +8,16 @@ map("n", "<leader>q", "<cmd>tabclose<cr>", { desc = "Close Tab" })
 map("n", ";", ":")
 map("n", ":", ";")
 
--- Move to window using the <ctrl> hjkl keys
-map("n", "<C-h>", "<C-w>h", { desc = "Go to Left Window", remap = true })
-map("n", "<C-j>", "<C-w>j", { desc = "Go to Lower Window", remap = true })
-map("n", "<C-k>", "<C-w>k", { desc = "Go to Upper Window", remap = true })
-map("n", "<C-l>", "<C-w>l", { desc = "Go to Right Window", remap = true })
+-- Move to window using the <ctrl> hjkl keys.
+-- Inside herdr these keys belong to herdr-splits.nvim, which crosses the pane
+-- boundary as well. This file runs after lazy.setup(), so defining them here
+-- unconditionally would shadow that plugin's lazy-loading keys.
+if vim.env.HERDR_ENV ~= "1" then
+	map("n", "<C-h>", "<C-w>h", { desc = "Go to Left Window", remap = true })
+	map("n", "<C-j>", "<C-w>j", { desc = "Go to Lower Window", remap = true })
+	map("n", "<C-k>", "<C-w>k", { desc = "Go to Upper Window", remap = true })
+	map("n", "<C-l>", "<C-w>l", { desc = "Go to Right Window", remap = true })
+end
 
 -- jj, JJ, jk, JK => <Esc>
 map("i", "jj", "<Esc>")
@@ -49,10 +54,14 @@ map("n", "sv", "<cmd>vsplit<cr>")
 
 -- Terminal mappings
 map("t", "<esc><esc>", "<c-\\><c-n>")
-map("t", "<C-h>", "<cmd>wincmd h<cr>", { desc = "Go to Left Window" })
-map("t", "<C-j>", "<cmd>wincmd j<cr>", { desc = "Go to Lower Window" })
-map("t", "<C-k>", "<cmd>wincmd k<cr>", { desc = "Go to Upper Window" })
-map("t", "<C-l>", "<cmd>wincmd l<cr>", { desc = "Go to Right Window" })
+-- Same guard as above: herdr-splits.nvim maps these in terminal mode too, so
+-- that leaving an embedded terminal reaches the neighbouring herdr pane.
+if vim.env.HERDR_ENV ~= "1" then
+	map("t", "<C-h>", "<cmd>wincmd h<cr>", { desc = "Go to Left Window" })
+	map("t", "<C-j>", "<cmd>wincmd j<cr>", { desc = "Go to Lower Window" })
+	map("t", "<C-k>", "<cmd>wincmd k<cr>", { desc = "Go to Upper Window" })
+	map("t", "<C-l>", "<cmd>wincmd l<cr>", { desc = "Go to Right Window" })
+end
 map("t", "<C-/>", "<cmd>close<cr>", { desc = "Hide Terminal" })
 map("t", "<c-_>", "<cmd>close<cr>", { desc = "which_key_ignore" })
 

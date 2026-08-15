@@ -1,0 +1,103 @@
+#!/bin/sh
+# nvim-open — $EDITOR shim that routes "open this file" into the Neovim owning the
+# current herdr workspace instead of starting a nested Neovim.
+#
+# Target server, in order:
+#   1. $NVIM_OPEN_SOCK  explicitly handed over (herdr pane split --env)
+#   2. $NVIM            set by Neovim itself inside :terminal children
+#   3. $XDG_CACHE_HOME/nvim/herdr-$HERDR_WORKSPACE_ID.sock  (lua/config/herdr.lua)
+#   4. none             exec a real nvim, so this stays a valid $EDITOR anywhere
+#
+# Blocking: git's edit files and an explicit -w/--wait block until the buffer is
+# closed in the host. Everything else returns immediately, so TUIs such as hunk
+# and tuicr are not left suspended while you edit in another pane.
+set -eu
+
+nvim_bin=${NVIM_OPEN_NVIM:-nvim}
+cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/nvim
+wait_mode=0
+line=
+
+# Split flags and +LINE off the file arguments. Rotating the positional
+# parameters keeps paths with spaces intact.
+argc=$#
+i=0
+while [ "$i" -lt "$argc" ]; do
+	arg=$1
+	shift
+	case $arg in
+	-w | --wait) wait_mode=1 ;;
+	+[0-9]*) line=${arg#+} ;;
+	+* | -- | -*) ;;
+	*) set -- "$@" "$arg" ;;
+	esac
+	i=$((i + 1))
+done
+
+# Some callers encode the position as path:line.
+if [ "$#" -eq 1 ] && [ -z "$line" ] && [ ! -e "$1" ]; then
+	case $1 in
+	*:[0-9]*)
+		candidate=${1%:*}
+		if [ -e "$candidate" ]; then
+			line=${1##*:}
+			set -- "$candidate"
+		fi
+		;;
+	esac
+fi
+
+# Callers that hand over a message file expect the editor to block: returning
+# early makes git/jj/gh commit the unedited template. Neither git nor jj pins an
+# editor of its own here, so both land on this shim through $EDITOR.
+case ${1:-} in
+*/COMMIT_EDITMSG | */MERGE_MSG | */TAG_EDITMSG | */SQUASH_MSG | */NOTES_EDITMSG | \
+	*/git-rebase-todo | */addp-hunk-edit.diff | */PULLREQ_EDITMSG | *.jjdescription)
+	wait_mode=1
+	;;
+esac
+case ${NVIM_OPEN_WAIT:-} in
+1) wait_mode=1 ;;
+0) wait_mode=0 ;;
+esac
+
+sock=
+for candidate in \
+	"${NVIM_OPEN_SOCK:-}" \
+	"${NVIM:-}" \
+	"$cache_dir/herdr-${HERDR_WORKSPACE_ID:-}.sock"; do
+	[ -n "$candidate" ] || continue
+	[ -S "$candidate" ] || continue
+	if "$nvim_bin" --server "$candidate" --remote-expr 1 >/dev/null 2>&1; then
+		sock=$candidate
+		break
+	fi
+done
+
+# No reachable host: behave like a plain editor.
+if [ -z "$sock" ] || [ "$#" -eq 0 ]; then
+	# shellcheck disable=SC2086
+	exec "$nvim_bin" ${line:+"+$line"} "$@"
+fi
+
+# Called from another herdr pane: bring the host's tab to the front first.
+tab_file=$cache_dir/herdr-${HERDR_WORKSPACE_ID:-}.tab
+if [ -n "${HERDR_ENV:-}" ] && [ -z "${NVIM:-}" ] && [ -r "$tab_file" ]; then
+	herdr tab focus "$(cat "$tab_file")" >/dev/null 2>&1 || true
+fi
+
+# --remote-* consumes every remaining argument as a file name: a +LINE handed to
+# it is opened as a file literally called "+LINE". The position has to be sent
+# separately, after the buffer exists.
+if [ "$wait_mode" -eq 1 ]; then
+	# Blocking callers (git) pass no position, so +LINE is dropped here.
+	exec "$nvim_bin" --server "$sock" --remote-wait-silent "$@"
+fi
+
+"$nvim_bin" --server "$sock" --remote-tab-silent "$@"
+if [ -n "$line" ]; then
+	# --remote-send would read ":7<CR>" as the count 7 plus Enter (move 7 lines
+	# down), not as the Ex command :7. --remote-expr is exact. $line is digits
+	# only, so interpolating it into the expression needs no quoting.
+	"$nvim_bin" --server "$sock" --remote-expr "execute('normal! ${line}Gzz')" >/dev/null
+fi

@@ -3,10 +3,12 @@ return {
 	opts = {
 		-- add any options here
 		cli = {
-			mux = {
-				backend = "zellij",
-				enabled = true,
-			},
+			-- sidekick validates this against { "tmux", "zellij" } only, and the
+			-- mux here is herdr: leaving it on starts a zellij session inside a
+			-- :terminal inside a herdr pane. Long-lived agents live in herdr
+			-- panes through herdr-agents.nvim, so sidekick keeps its own
+			-- terminal for one-off CLI sessions and its NES suggestions.
+			mux = { enabled = false },
 		},
 	},
 	keys = {

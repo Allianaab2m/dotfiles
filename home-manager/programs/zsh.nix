@@ -1,4 +1,10 @@
+{ config, ... }:
 {
+  # The prompt reads this through config/zsh/gh-pr-status.zsh; the symlink is so
+  # it can also be run by hand.
+  home.file.".local/bin/gh-pr-status".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/bin/gh-pr-status";
+
   programs.zsh = {
     enable = true;
     autocd = true;
@@ -26,6 +32,7 @@
     initContent = ''
       autoload -U promptinit; promptinit
       prompt pure
+      source ${config.home.homeDirectory}/dotfiles/config/zsh/gh-pr-status.zsh
       function _fzf_cd_ghq() {
         FZF_DEFAULT_OPTS="''${FZF_DEFAULT_OPTS} --reverse --height=50%"
         local root="$(ghq root)"

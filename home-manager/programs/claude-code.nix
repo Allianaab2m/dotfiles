@@ -1,5 +1,9 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
+  # beryl は開発中の clone の生成物を直接指す．scripts/build.lua で再生成すれば switch なしで反映される
+  home.file.".claude/themes/beryl.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/ghq/github.com/Allianaab2m/beryl.vim/extras/claude-code/beryl.json";
+
   # 同梱の CA に加えて macOS のキーチェーンも信頼する
   home.sessionVariables.CLAUDE_CODE_CERT_STORE = "bundled,system";
 

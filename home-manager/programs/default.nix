@@ -4,16 +4,19 @@
     ./catppuccin.nix
     ./claude-code.nix
     ./delta.nix
+    ./eza.nix
     ./direnv.nix
     ./fastfetch.nix
     ./git.nix
     ./gh.nix
+    ./gpg.nix
     ./ghostty.nix
     ./index.nix
     ./jujutsu.nix
     ./lazygit.nix
     ./neovim.nix
     ./package.nix
+    ./ssh.nix
     ./zsh.nix
   ];
 }

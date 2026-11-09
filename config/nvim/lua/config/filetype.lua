@@ -35,3 +35,6 @@ vim.filetype.add({
 		[".*/Dockerfile.*"] = "dockerfile",
 	},
 })
+
+-- Markdown のコードブロックは ```emel と拡張子で書くことが多いので emela パーサーに回す
+vim.treesitter.language.register("emela", "emel")

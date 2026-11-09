@@ -1,9 +1,9 @@
 {
   programs.git = {
-    settings = {
-      gpg = {
-        "ssh".program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
-      };
+    signing = {
+      format = "openpgp";
+      key = "FB67765B0A037161988AA5ABC92D5A98C96A21F7!";
+      signByDefault = true;
     };
     includes = [
       {

@@ -3,7 +3,7 @@ return {
 	name = "catppuccin",
 	priority = 1000,
 	disabled = false,
-	cond = not is_vscode(),
+	cond = not is_vscode() and vim.startswith(vim.env.NVIM_COLORSCHEME or "", "catppuccin"),
 	event = { "UiEnter", "ColorScheme" },
 	opts = {
 		transparent_background = true,

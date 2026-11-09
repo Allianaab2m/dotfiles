@@ -3,4 +3,5 @@
 inputs: [
   inputs.brew-nix.overlays.default
   inputs.llm-agents.overlays.shared-nixpkgs
+  (final: _: { plemoljp-nf-emela = final.callPackage ./pkgs/plemoljp-nf-emela { }; })
 ]

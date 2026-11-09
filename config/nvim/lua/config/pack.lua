@@ -2,7 +2,7 @@ require("core.plugin").init()
 local lazy = require("lazy")
 
 if vim.env.NVIM_COLORSCHEME == nil then
-	vim.env.NVIM_COLORSCHEME = "catppuccin"
+	vim.env.NVIM_COLORSCHEME = "beryl"
 end
 
 lazy.setup({

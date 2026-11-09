@@ -24,6 +24,11 @@ let
     zbar
     ghostscript
     pure-prompt
+    yubikey-manager
+    yubico-piv-tool
+    openssh
+    keybase
+    rclone
   ];
   # Language runtimes
   dev = with pkgs; [

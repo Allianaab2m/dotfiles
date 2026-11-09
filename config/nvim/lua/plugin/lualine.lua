@@ -77,9 +77,19 @@ return {
 					color = "#3178C6",
 				},
 			},
+			-- U+100000 は PlemolJP35 Console NF に後から足した emela のロゴ（pkgs/plemoljp-nf-emela）
+			override_by_extension = {
+				emel = { icon = "\u{100000}", color = "#32C8A9", name = "Emela" },
+			},
+			override_by_filetype = {
+				emela = { icon = "\u{100000}", color = "#32C8A9", name = "Emela" },
+			},
 		},
 	},
 	opts = {
+		options = {
+			theme = vim.env.NVIM_COLORSCHEME == "beryl" and "beryl" or "auto",
+		},
 		sections = {
 			lualine_x = {
 				components.lsp,

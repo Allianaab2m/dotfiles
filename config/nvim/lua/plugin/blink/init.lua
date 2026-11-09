@@ -6,26 +6,37 @@ return {
   dependencies = {
     "rafamadriz/friendly-snippets",
     "xzbdmw/colorful-menu.nvim",
-    { "giuxtaposition/blink-cmp-copilot", dependencies = { "zbirenbaum/copilot.lua" } },
   },
 
   version = "1.*",
 
   opts = {
-    keymap = { preset = "super-tab" },
+    keymap = {
+      preset = "super-tab",
+      -- copilot の ghost text が出ていればそれを確定する。メニューを開いている
+      -- 間は ghost text を隠しているので、メニューの確定とは衝突しない。
+      ["<Tab>"] = {
+        function()
+          local ok, suggestion = pcall(require, "copilot.suggestion")
+          if ok and suggestion.is_visible() then
+            suggestion.accept()
+            return true
+          end
+        end,
+        function(cmp)
+          if cmp.snippet_active() then
+            return cmp.accept()
+          else
+            return cmp.select_and_accept()
+          end
+        end,
+        "snippet_forward",
+        "fallback",
+      },
+    },
 
     sources = {
-      -- copilot は ghost text ではなく補完メニューの一項目として出す。
-      -- copilot.lua 側の suggestion は無効にしてあるので <Tab> と ghost text は競合しない。
-      default = { "lsp", "path", "snippets", "buffer", "copilot" },
-      providers = {
-        copilot = {
-          name = "copilot",
-          module = "blink-cmp-copilot",
-          score_offset = 100,
-          async = true,
-        },
-      },
+      default = { "lsp", "path", "snippets", "buffer" },
     },
 
     completion = {

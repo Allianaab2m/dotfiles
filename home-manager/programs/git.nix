@@ -22,10 +22,6 @@
       init = {
         defaultBranch = "main";
       };
-      gpg = {
-        format = "ssh";
-        "ssh".allowedSignersFile = "~/.ssh/allowed_signers";
-      };
       url = {
         "git@github.com:" = {
           pushInsteadOf = "https://github.com/";
@@ -39,7 +35,7 @@
       };
     };
     signing = {
-      key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFLmR7uSY/Aj8w5VeojtLp8w0ba4tQnUIOzoe8GMkvsM";
+      # Key は各端末で Yubikey から生成した副鍵を使用する
       signByDefault = true;
     };
     ignores = [

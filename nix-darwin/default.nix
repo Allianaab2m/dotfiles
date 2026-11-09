@@ -57,12 +57,11 @@
 
   security.pki.caCertificateBlacklist = [
     "Comodo AAA Services root"
-    "emSign ECC Root CA - G3"
   ];
 
   fonts = {
     packages = with pkgs; [
-      plemoljp-nf
+      plemoljp-nf-emela
       udev-gothic-nf
     ];
   };

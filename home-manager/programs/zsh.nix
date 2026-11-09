@@ -10,6 +10,9 @@
     "${config.home.homeDirectory}/.cargo/bin"
   ];
 
+  # catppuccin の配色は 16 進の色を直接使うので外し，ターミナルの 16 色（beryl）に従わせる
+  catppuccin.zsh-syntax-highlighting.enable = false;
+
   programs.zsh = {
     enable = true;
     autocd = true;

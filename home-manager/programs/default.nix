@@ -17,6 +17,7 @@
     ./neovim.nix
     ./package.nix
     ./ssh.nix
+    ./vscode.nix
     ./zsh.nix
   ];
 }

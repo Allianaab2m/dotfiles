@@ -7,6 +7,9 @@ let
     "orbstack"
     "parsec"
     "wireshark-app"
+    # brew-nix だと版を固定するしかなく，本体の自動更新を switch のたびに古い版で上書きしてしまう．
+    # cask は auto_updates なので，greedy にしない限り brew upgrade は触らず本体の更新に任せられる
+    "raycast"
   ];
   keybind = [
     "karabiner-elements"

@@ -31,14 +31,6 @@ let
     inkscape
     raspberry-pi-imager
     obs
-    # cask の更新が Raycast 本体の自動更新より遅く，switch のたびに古い版で上書きされる
-    (raycast.overrideAttrs (oldAttrs: rec {
-      version = "2.10.1.0";
-      src = pkgs.fetchurl {
-        url = "https://x.raycast-releases.com/download?platform=macos&architecture=arm64&version=${version}";
-        hash = "sha256-tjTPKzF/FmcreBZzSV3XkLKVMAlRKd9Qkbumw8e9u/0=";
-      };
-    }))
     jordanbaird-ice
     battery
     keycastr

@@ -61,6 +61,7 @@
 
   fonts = {
     packages = with pkgs; [
+      nerd-fonts.lilex
       plemoljp-nf-emela
       udev-gothic-nf
     ];

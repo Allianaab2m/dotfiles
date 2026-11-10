@@ -13,7 +13,12 @@ in
     enable = true;
     package = pkgs.brewCasks.ghostty;
     settings = {
-      font-family = "\"PlemolJP35 Console NF\"";
+      # 英数字とリガチャは Lilex．Lilex に無い日本語と emela のロゴ（U+100000）は PlemolJP で補う．
+      # どちらも半角:全角が 3:5 なので幅が揃う
+      font-family = [
+        "\"Lilex Nerd Font Mono\""
+        "\"PlemolJP35 Console NF\""
+      ];
       font-feature = "calt, ss02, ss04, cv11, cv08";
       font-thicken = true;
 

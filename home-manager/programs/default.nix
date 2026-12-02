@@ -16,6 +16,7 @@
     ./jujutsu.nix
     ./lazygit.nix
     ./neovim.nix
+    ./omniwm.nix
     ./package.nix
     ./ssh.nix
     ./vscode.nix

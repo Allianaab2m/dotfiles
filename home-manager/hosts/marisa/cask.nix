@@ -16,7 +16,6 @@ let
   ];
   dev = with pkgs.brewCasks; [
     gitify
-    cmux
     coderabbit
   ];
   communication = with pkgs.brewCasks; [

@@ -21,6 +21,8 @@ in
       ];
       font-feature = "calt, ss02, ss04, cv11, cv08";
       font-thicken = true;
+      # セルの高さは先頭の Lilex で決まる（行高 1.30em）．PlemolJP 単体のとき（1.175em）の密度に戻す
+      adjust-cell-height = "-10%";
 
       theme = "beryl";
       window-theme = "ghostty";

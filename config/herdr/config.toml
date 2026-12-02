@@ -1,0 +1,105 @@
+onboarding = false
+
+# ホストのターミナル（Ghostty）の ANSI 16色から UI 色を取る．Ghostty を beryl にすれば herdr も揃う
+[theme]
+name = "terminal"
+
+# terminal テーマは行の背景に ANSI 8 を使う．beryl の ANSI 8 は文字用の明るい色（#7F9A93）なので，
+# その上の文字が読めなくなる．背景に使うトークンだけ beryl の背景色で上書きする
+[theme.custom]
+surface_dim = "#1E3732" # bg_hl．アクティブなワークスペースの行
+surface0 = "#10473C"    # bg_visual．選択中の行，ダイアログ，アクティブなタブ
+surface1 = "#0F6353"    # emerald_deep．ドラッグ中の行，区切り線
+# 選択中の Agent / Space の行．未指定だと白っぽい色になるので，beryl の選択範囲の色に落とす
+active_row_bg = "#10473C" # bg_visual
+selection_bg = "#10473C"  # bg_visual
+
+[ui]
+# 選択中の枠やハイライトの色．既定の "cyan" だと beryl の ANSI 6（mint #A9E3D6）になって白っぽい．
+# beryl のアクセント（keyword #5FD9BC．Zed の text.accent と同じ）に揃える
+accent = "#5FD9BC"
+agent_panel_sort = "spaces"
+prompt_new_tab_name = false
+show_agent_labels_on_pane_borders = false
+
+[ui.toast]
+delivery = "system"
+
+[keys]
+prefix = "ctrl+a"
+previous_workspace = "prefix+k"
+next_workspace = "prefix+j"
+new_tab = "prefix+n"
+previous_tab = "prefix+h"
+next_tab = "prefix+l"
+
+# type = "pane" would zoom a temporary pane over the current view and close it
+# when nvim exits. The script opens a real tab, or focuses the editor tab that
+# is already serving this workspace.
+[[keys.command]]
+key = "prefix+e"
+type = "shell"
+command = "/Users/alliana/dotfiles/config/bin/herdr-nvim-tab"
+description = "go to editor (tab)"
+
+[[keys.command]]
+key = "prefix+g"
+type = "pane"
+command = "lazygit"
+
+[[keys.command]]
+key = "prefix+p"
+type = "plugin_action"
+command = "hunk.gh-diff.pr-tab"
+
+# Neovim windows and herdr panes under one key family (herdr-splits.nvim).
+# Needs: herdr plugin install lmilojevicc/herdr-splits.nvim
+# Note: this takes ctrl+h away from zsh's backward-delete-char in every pane.
+
+[[keys.command]]
+key = "ctrl+h"
+type = "plugin_action"
+command = "herdr-splits.nav-left"
+
+[[keys.command]]
+key = "ctrl+j"
+type = "plugin_action"
+command = "herdr-splits.nav-down"
+
+[[keys.command]]
+key = "ctrl+k"
+type = "plugin_action"
+command = "herdr-splits.nav-up"
+
+[[keys.command]]
+key = "ctrl+l"
+type = "plugin_action"
+command = "herdr-splits.nav-right"
+
+[[keys.command]]
+key = "alt+h"
+type = "plugin_action"
+command = "herdr-splits.resize-left"
+
+[[keys.command]]
+key = "alt+j"
+type = "plugin_action"
+command = "herdr-splits.resize-down"
+
+[[keys.command]]
+key = "alt+k"
+type = "plugin_action"
+command = "herdr-splits.resize-up"
+
+[[keys.command]]
+key = "alt+l"
+type = "plugin_action"
+command = "herdr-splits.resize-right"
+
+[[keys.command]]
+key = "prefix+b"
+type = "plugin_action"
+command = "zenbu-labs.terminal-browser.open-split"
+
+[experimental]
+kitty_graphics = true

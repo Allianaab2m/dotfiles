@@ -12,6 +12,7 @@
     ./gh.nix
     ./gpg.nix
     ./ghostty.nix
+    ./herdr.nix
     ./index.nix
     ./jujutsu.nix
     ./karabiner.nix

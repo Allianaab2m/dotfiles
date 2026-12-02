@@ -40,6 +40,8 @@ in
       # --force / --force-cleanup / $HOMEBREW_ASK が必須になったため付与する。
       extraFlags = [ "--force-cleanup" ];
     };
+    # Raycast の Now Playing 拡張が macOS の Now Playing を読むのに使う．nixpkgs に無い
+    brews = [ "media-control" ];
     casks = tools ++ keybind ++ msoffice;
   };
 }

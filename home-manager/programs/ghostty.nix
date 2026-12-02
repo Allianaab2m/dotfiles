@@ -42,6 +42,8 @@ in
 
       keybind = [
         "global:alt+shift+t=toggle_quick_terminal"
+        # ⌘W の誤爆でウィンドウごと消えるのを防ぐ．閉じたいときはメニューか ⌘Q
+        "super+w=unbind"
       ];
 
       link-url = true;

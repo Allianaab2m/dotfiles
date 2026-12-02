@@ -31,7 +31,13 @@
       rm = "echo 'rm is disabled. Use trash instead.'";
     };
     # ~/.local/bin にはインストーラが置いた claude などがあるので，Nix の版より後ろに置く
+    # hm-session-vars.sh は一度読むと目印を export して以降を飛ばすので，switch 前から
+    # 動いている herdr などの子の shell には新しい sessionPath が入らない．目印を消して
+    # 今の世代のものを毎回読み直し，重なった PATH は typeset -U で畳む
     envExtra = ''
+      unset __HM_SESS_VARS_SOURCED
+      . "${config.home.profileDirectory}/etc/profile.d/hm-session-vars.sh"
+      typeset -U path
       export PATH="$PATH:$HOME/.local/bin"
     '';
     initContent = ''

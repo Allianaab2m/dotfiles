@@ -33,6 +33,8 @@
 
   home.file.".local/bin/nvim-open".source = dotfiles.link "config/bin/nvim-open";
   home.file.".local/bin/herdr-nvim-tab".source = dotfiles.link "config/bin/herdr-nvim-tab";
+  # Agent review comments drawn as ghost text (config/nvim/lua/config/review.lua)
+  home.file.".local/bin/nvim-review".source = dotfiles.link "config/bin/nvim-review";
 
   # programs.neovim が init.lua を生成しないようにして，設定ディレクトリごと dotfiles を指す
   xdg.configFile."nvim/init.lua".enable = lib.mkForce false;

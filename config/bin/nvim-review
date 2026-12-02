@@ -1,0 +1,165 @@
+#!/usr/bin/env -S nvim -l
+-- nvim-review — leave review comments that show up in Neovim as ghost text.
+--
+-- The agent-facing replacement for `hunk session comment *`. Comments live in
+-- <git-dir>/agent-review.json (format: config/nvim/lua/config/review_store.lua)
+-- and do not need Neovim running; when a Neovim is reachable it is told to
+-- redraw them at once.
+--
+-- Usage:
+--   nvim-review add --file <path> --line <n> --summary <text> [--rationale <text>] [--author <name>]
+--   nvim-review apply            (stdin: {"comments":[{"file","line","summary","rationale"?,"author"?}]})
+--   nvim-review list [--file <path>] [--json]
+--   nvim-review resolve <id>...
+--   nvim-review clear [--file <path>] --yes
+-- Common: [--repo <dir>] (default: the current directory)
+--
+-- Runs under `nvim -l`: no user config is loaded, so the store module is found
+-- next to this script in the dotfiles checkout.
+
+local script = vim.uv.fs_realpath(arg[0]) or arg[0]
+local lua_dir = vim.fs.joinpath(vim.fs.dirname(vim.fs.dirname(script)), "nvim", "lua")
+package.path = lua_dir .. "/?.lua;" .. package.path
+local store = require("config.review_store")
+
+local function die(msg)
+	io.stderr:write("nvim-review: " .. msg .. "\n")
+	os.exit(1)
+end
+
+local function usage()
+	die("usage: nvim-review {add|apply|list|resolve|clear} [options] (see the header of this script)")
+end
+
+-- Flags take one value except the booleans below; everything else is positional.
+local BOOLEAN = { json = true, yes = true }
+
+local function parse(argv)
+	local flags, positional = {}, {}
+	local i = 1
+	while i <= #argv do
+		local a = argv[i]
+		local name = a:match("^%-%-(.+)$")
+		if name and BOOLEAN[name] then
+			flags[name] = true
+		elseif name then
+			i = i + 1
+			if argv[i] == nil then
+				die("--" .. name .. " needs a value")
+			end
+			flags[name] = argv[i]
+		else
+			table.insert(positional, a)
+		end
+		i = i + 1
+	end
+	return flags, positional
+end
+
+local argv = {}
+for i = 1, #arg do
+	argv[i] = arg[i]
+end
+local sub = table.remove(argv, 1)
+if not sub then
+	usage()
+end
+local flags, positional = parse(argv)
+
+local cwd = assert(vim.uv.cwd())
+local repo = store.repo(flags.repo or cwd)
+if not repo then
+	die("not inside a git worktree: " .. (flags.repo or cwd))
+end
+
+-- Tell a running Neovim to redraw. Same socket order as config/bin/nvim-open
+-- and config/bin/claude-nvim-follow; silent when none is reachable, since the
+-- comments are already on disk and Neovim reads them when it opens the file.
+local function notify_nvim()
+	local candidates = {
+		os.getenv("NVIM_OPEN_SOCK"),
+		os.getenv("NVIM"),
+		vim.fs.joinpath(
+			os.getenv("XDG_CACHE_HOME") or vim.fs.joinpath(assert(os.getenv("HOME")), ".cache"),
+			"nvim",
+			("herdr-%s.sock"):format(os.getenv("HERDR_WORKSPACE_ID") or "")
+		),
+	}
+	for _, sock in ipairs(candidates) do
+		if sock and sock ~= "" and vim.uv.fs_stat(sock) then
+			local ok, chan = pcall(vim.fn.sockconnect, "pipe", sock, { rpc = true })
+			if ok and chan and chan > 0 then
+				pcall(
+					vim.rpcrequest,
+					chan,
+					"nvim_exec_lua",
+					"local ok, r = pcall(require, 'config.review') if ok and r.reload then r.reload() end",
+					{}
+				)
+				vim.fn.chanclose(chan)
+				return
+			end
+		end
+	end
+end
+
+local function print_json(value)
+	io.stdout:write(vim.json.encode(value), "\n")
+end
+
+local ok, err = pcall(function()
+	if sub == "add" then
+		local added = store.add(repo, {
+			{
+				file = flags.file,
+				line = flags.line,
+				summary = flags.summary,
+				rationale = flags.rationale,
+				author = flags.author,
+			},
+		}, cwd)
+		notify_nvim()
+		print_json({ added = added })
+	elseif sub == "apply" then
+		local decoded = vim.json.decode(io.stdin:read("*a"), { luanil = { object = true, array = true } })
+		if type(decoded) ~= "table" or type(decoded.comments) ~= "table" then
+			die('apply expects {"comments":[...]} on stdin')
+		end
+		local added = store.add(repo, decoded.comments, cwd)
+		notify_nvim()
+		print_json({ added = added })
+	elseif sub == "list" then
+		local file = flags.file and store.relative(repo, flags.file, cwd)
+		local comments = vim.tbl_filter(function(c)
+			return not file or c.file == file
+		end, store.read(repo))
+		if flags.json then
+			print_json({ repo = repo.root, comments = comments })
+		else
+			-- file:line: text, so the output also works with :cfile / errorformat.
+			for _, c in ipairs(comments) do
+				io.stdout:write(("%s:%d: [%d] %s\n"):format(c.file, c.line, c.id, (c.summary:gsub("%s+", " "))))
+			end
+		end
+	elseif sub == "resolve" then
+		if #positional == 0 then
+			die("resolve needs at least one comment id")
+		end
+		local removed = store.remove(repo, positional)
+		notify_nvim()
+		print_json({ removed = removed })
+	elseif sub == "clear" then
+		if not flags.yes then
+			die("clear deletes comments; pass --yes")
+		end
+		local file = flags.file and store.relative(repo, flags.file, cwd)
+		local removed = store.clear(repo, file)
+		notify_nvim()
+		print_json({ removed = removed })
+	else
+		usage()
+	end
+end)
+if not ok then
+	die(tostring(err))
+end

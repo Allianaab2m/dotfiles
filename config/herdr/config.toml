@@ -52,6 +52,13 @@ key = "prefix+p"
 type = "plugin_action"
 command = "hunk.gh-diff.pr-tab"
 
+# rap で今の branch の PR を新しい tab に開く（rap の repo の herdr/ を herdr plugin link 済み）．
+# prefix+r は resize mode なので d（diff）にする．
+[[keys.command]]
+key = "prefix+d"
+type = "plugin_action"
+command = "rap.pr-tab"
+
 # Neovim windows and herdr panes under one key family (herdr-splits.nvim).
 # Needs: herdr plugin install lmilojevicc/herdr-splits.nvim
 # Note: this takes ctrl+h away from zsh's backward-delete-char in every pane.

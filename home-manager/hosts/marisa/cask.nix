@@ -31,7 +31,6 @@ let
     inkscape
     raspberry-pi-imager
     obs
-    jordanbaird-ice
     battery
     keycastr
   ];

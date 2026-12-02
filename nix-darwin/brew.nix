@@ -12,6 +12,9 @@ let
     "raycast"
     # cava にスピーカーの音を渡す仮想オーディオデバイス
     "blackhole-2ch"
+    # メニューバーの整理（Ice の後継）．auto_updates なので raycast と同じ理由で brew-nix ではなくここに置く．
+    # 2.x が macOS 15〜26 用．macOS 27 前に cask が 3.x へ移ったら thaw-app/tap/thaw@2 に固定する
+    "thaw"
   ];
   keybind = [
     "karabiner-elements"

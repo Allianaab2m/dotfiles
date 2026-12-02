@@ -92,6 +92,9 @@ return {
 		},
 		sections = {
 			lualine_x = {
+				function()
+					return require("config.agent_follow").status()
+				end,
 				components.lsp,
 			},
 		},

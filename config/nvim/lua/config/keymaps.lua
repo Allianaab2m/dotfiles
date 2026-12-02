@@ -19,6 +19,11 @@ if vim.env.HERDR_ENV ~= "1" then
 	map("n", "<C-l>", "<C-w>l", { desc = "Go to Right Window", remap = true })
 end
 
+-- Follow Claude's edits in this Neovim (config/agent_follow.lua)
+map("n", "<leader>ta", function()
+	require("config.agent_follow").toggle()
+end, { desc = "Toggle: follow agent edits" })
+
 -- Resize window with <C-w>+ - < >, then keep pressing + - < > without the
 -- prefix. Any other key leaves the mode and is processed as usual.
 local resize_cmds = {

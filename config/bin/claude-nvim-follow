@@ -1,0 +1,48 @@
+#!/bin/sh
+# claude-nvim-follow — Claude Code PostToolUse hook (Edit|MultiEdit|Write) that
+# shows the edited file in the Neovim owning this herdr workspace. Does nothing
+# when no such Neovim is reachable, so a bare `claude` is unaffected.
+#
+# stdin: the hook payload JSON (tool_name, tool_input.file_path, ...).
+# Must always exit 0: a failing hook would surface as an error in Claude.
+set -eu
+
+command -v jq >/dev/null 2>&1 || exit 0
+command -v nvim >/dev/null 2>&1 || exit 0
+
+# Only the file and one line to search for travel to Neovim, never the whole
+# edit: the first non-blank line of the new text (the first edit for
+# MultiEdit). Write and pure deletions carry no text, so the cursor stays put.
+#
+# jq -c prints a JSON object, and a JSON object is also a valid Vim script
+# dict literal (same string escapes), so it goes into --remote-expr as is and
+# arrives in Lua as a table. No shell or Vim quoting is involved.
+target=$(jq -c '
+	(if .tool_name == "MultiEdit" then .tool_input.edits[0].new_string
+	 elif .tool_name == "Edit" then .tool_input.new_string
+	 else null end) as $new
+	| {
+		file: .tool_input.file_path,
+		text: (($new // "") | split("\n") | map(gsub("^\\s+|\\s+$"; "")) | map(select(. != "")) | first)
+	}
+	| select(.file != null)
+	| if .text == null then del(.text) else . end
+' 2>/dev/null) || exit 0
+[ -n "$target" ] || exit 0
+
+# Same order as config/bin/nvim-open: the socket handed to the agent pane by
+# herdr-agents (lua/plugin/herdr-agents.lua), then a parent Neovim when Claude
+# runs in its :terminal, then whichever instance owns this herdr workspace.
+cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/nvim
+for sock in \
+	"${NVIM_OPEN_SOCK:-}" \
+	"${NVIM:-}" \
+	"$cache_dir/herdr-${HERDR_WORKSPACE_ID:-}.sock"; do
+	[ -n "$sock" ] && [ -S "$sock" ] || continue
+	# A stale socket file fails to connect right away; move on to the next one.
+	if nvim --server "$sock" --remote-expr "v:lua.require'config.agent_follow'.follow($target)" >/dev/null 2>&1; then
+		break
+	fi
+done
+
+exit 0

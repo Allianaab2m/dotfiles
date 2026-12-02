@@ -7,12 +7,18 @@ return {
 	dependencies = {
 		{ "coder/claudecode.nvim", dependencies = { "folke/snacks.nvim" } },
 	},
-	opts = {
-		claude = { enabled = true },
-		-- Flip to true once codex.nvim is wanted here as well.
-		codex = { enabled = false },
-		pi = { enabled = false },
-	},
+	-- A function, so config.herdr is only required once the plugin loads.
+	-- The env makes the Claude pane treat this Neovim as its editor and lets
+	-- the PostToolUse hook (config/bin/claude-nvim-follow) and nvim-review find
+	-- this instance through $NVIM_OPEN_SOCK.
+	opts = function()
+		return {
+			claude = { enabled = true, opts = { env = require("config.herdr").env() } },
+			-- Flip to true once codex.nvim is wanted here as well.
+			codex = { enabled = false },
+			pi = { enabled = false },
+		}
+	end,
 	keys = {
 		{
 			"<leader>cc",

@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   programs.fastfetch = {
     enable = true;
@@ -69,8 +69,19 @@
         }
         {
           type = "terminalfont";
-          key = "└  ";
+          key = "├  ";
           keyColor = "32";
+        }
+        {
+          # Ghostty の theme 名を出す．home-manager 側ではリストなので toString で文字列にする
+          type = "custom";
+          key = "└ 󰏘 ";
+          keyColor = "32";
+          format = toString config.programs.ghostty.settings.theme;
+        }
+        {
+          type = "colors";
+          paddingLeft = 2;
         }
         "break"
         {
@@ -99,6 +110,17 @@
         {
           type = "battery";
           key = "├  ";
+          keyColor = "33";
+        }
+        {
+          type = "media";
+          key = "├ 󰎆 ";
+          keyColor = "33";
+          format = "{title} - {artist}";
+        }
+        {
+          type = "player";
+          key = "├ 󰐊 ";
           keyColor = "33";
         }
         {

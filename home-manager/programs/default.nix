@@ -20,6 +20,7 @@
     ./mise.nix
     ./neovim.nix
     ./omniwm.nix
+    ./opencode.nix
     ./package.nix
     ./ssh.nix
     ./vscode.nix

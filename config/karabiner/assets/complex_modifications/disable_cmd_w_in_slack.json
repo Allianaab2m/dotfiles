@@ -1,0 +1,27 @@
+{
+  "title": "Disable ⌘ W in Slack",
+  "rules": [
+    {
+      "description": "Disable ⌘ W (close window) in Slack",
+      "manipulators": [
+        {
+          "type": "basic",
+          "from": {
+            "key_code": "w",
+            "modifiers": {
+              "mandatory": ["command"],
+              "optional": ["any"]
+            }
+          },
+          "to": [],
+          "conditions": [
+            {
+              "type": "frontmost_application_if",
+              "bundle_identifiers": ["com.tinyspeck.slackmacgap"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@
     ./ghostty.nix
     ./index.nix
     ./jujutsu.nix
+    ./karabiner.nix
     ./lazygit.nix
     ./neovim.nix
     ./omniwm.nix

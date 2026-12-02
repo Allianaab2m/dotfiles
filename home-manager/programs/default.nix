@@ -17,6 +17,7 @@
     ./jujutsu.nix
     ./karabiner.nix
     ./lazygit.nix
+    ./mise.nix
     ./neovim.nix
     ./omniwm.nix
     ./package.nix

@@ -8,6 +8,11 @@ vim.filetype.add({
 		[".envrc"] = "sh",
 		["tsconfig.json"] = "jsonc",
 		["mdx"] = "markdown",
+		-- buf の LSP（buf_ls）はこの filetype で設定ファイルも扱う。自動では判定されない
+		["buf.yaml"] = "buf-config",
+		["buf.gen.yaml"] = "buf-config",
+		["buf.policy.yaml"] = "buf-config",
+		["buf.lock"] = "buf-config",
 	},
 	pattern = {
 		[".*/%.git/config"] = "gitconfig",
@@ -38,3 +43,5 @@ vim.filetype.add({
 
 -- Markdown のコードブロックは ```emel と拡張子で書くことが多いので emela パーサーに回す
 vim.treesitter.language.register("emela", "emel")
+-- buf の設定ファイルは中身が YAML
+vim.treesitter.language.register("yaml", "buf-config")

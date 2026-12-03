@@ -44,6 +44,8 @@ in
         "global:alt+shift+t=toggle_quick_terminal"
         # ⌘W の誤爆でウィンドウごと消えるのを防ぐ．閉じたいときはメニューか ⌘Q
         "super+w=unbind"
+        # 透明だと delta などの文字が背景に溶けるので、読むときだけ不透明にする（macOS のみ）
+        "super+shift+o=toggle_background_opacity"
       ];
 
       link-url = true;

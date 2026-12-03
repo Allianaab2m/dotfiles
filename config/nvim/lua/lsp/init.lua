@@ -51,6 +51,7 @@ vim.lsp.enable({
 	"lua_ls",
 	"vtsls",
 	"biome",
+	"oxlint",
 	"gopls",
 	"gleam",
 	"ruby_lsp",
@@ -58,6 +59,7 @@ vim.lsp.enable({
 	"rust_analyzer",
 	"moonbit_lsp",
 	"fallow",
+	"jsonls",
 	"buf_ls", -- proto と buf.yaml など。buf 本体は mise でプロジェクトごとに入れる
 	-- intellij (Kotlin) は intellij-lsp.nvim が自前で vim.lsp.start するのでここには書かない
 })

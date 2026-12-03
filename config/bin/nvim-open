@@ -8,9 +8,10 @@
 #   3. $XDG_CACHE_HOME/nvim/herdr-$HERDR_WORKSPACE_ID.sock  (lua/config/herdr.lua)
 #   4. none             exec a real nvim, so this stays a valid $EDITOR anywhere
 #
-# Blocking: git's edit files and an explicit -w/--wait block until the buffer is
-# closed in the host. Everything else returns immediately, so TUIs such as hunk
-# and tuicr are not left suspended while you edit in another pane.
+# Blocking: git's edit files, Claude Code's prompt editor (Ctrl+G) and an explicit
+# -w/--wait block until the buffer is closed in the host. Everything else returns
+# immediately, so TUIs such as hunk and tuicr are not left suspended while you
+# edit in another pane.
 set -eu
 
 nvim_bin=${NVIM_OPEN_NVIM:-nvim}
@@ -56,6 +57,23 @@ case ${1:-} in
 	wait_mode=1
 	;;
 esac
+
+# Claude Code の Ctrl+G は終了を待ってから一時ファイルを読む。一時ファイル名は
+# バージョンで変わりうるため、名前ではなく祖先プロセスに claude がいるかで判定する。
+# claude は sh -c 経由で起動することがあるので、数段遡る。
+pid=$PPID
+depth=0
+while [ "$depth" -lt 4 ] && [ "${pid:-0}" -gt 1 ]; do
+	case $(ps -o comm= -p "$pid" 2>/dev/null) in
+	*claude*)
+		wait_mode=1
+		break
+		;;
+	esac
+	pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+	depth=$((depth + 1))
+done
+
 case ${NVIM_OPEN_WAIT:-} in
 1) wait_mode=1 ;;
 0) wait_mode=0 ;;
@@ -90,8 +108,31 @@ fi
 # it is opened as a file literally called "+LINE". The position has to be sent
 # separately, after the buffer exists.
 if [ "$wait_mode" -eq 1 ]; then
+	# Neovim は --remote-wait 系を実装していない（E5600 で即失敗する）ため、開いた
+	# バッファを bufhidden=wipe にし、消えるまでポーリングで待つ。wipe にしておくと
+	# :q / :wq / :bd のどれで閉じても待ちが終わる。バッファ番号は再利用されないので、
+	# パスのエスケープを避けて番号で追跡する。
 	# Blocking callers (git) pass no position, so +LINE is dropped here.
-	exec "$nvim_bin" --server "$sock" --remote-wait-silent "$@"
+	# stdin/stdout/stderr のどれかが端末だと nvim クライアントが TUI を初期化し、
+	# 制御シーケンスが結果に混ざったり（Ctrl+G から呼ばれたとき）、入力待ちで止まったりする。
+	# 3 つとも端末から外して呼び、念のため結果から数字以外も落とす。
+	remote() {
+		"$nvim_bin" --server "$sock" "$@" </dev/null 2>/dev/null
+	}
+	bufs=
+	for file in "$@"; do
+		remote --remote-tab-silent "$file" >/dev/null
+		buf=$(remote --remote-expr "bufnr('%')" | tr -cd '0-9')
+		remote --remote-expr "setbufvar($buf, '&bufhidden', 'wipe')" >/dev/null
+		bufs="$bufs $buf"
+	done
+	for buf in $bufs; do
+		# ホストの Neovim が終了した場合も出力が空になり、待ちを抜ける。
+		while [ "$(remote --remote-expr "bufexists($buf)" | tr -cd '0-9')" = 1 ]; do
+			sleep 0.2
+		done
+	done
+	exit 0
 fi
 
 "$nvim_bin" --server "$sock" --remote-tab-silent "$@"

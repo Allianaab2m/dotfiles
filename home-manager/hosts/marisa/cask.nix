@@ -21,6 +21,7 @@ let
   communication = with pkgs.brewCasks; [
     discord
     slack
+    gather
   ];
   keybind = with pkgs.brewCasks; [
     homerow

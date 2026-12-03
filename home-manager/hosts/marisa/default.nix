@@ -13,6 +13,11 @@
     jdk21
     ibm-plex
     google-cloud-sdk
+    tex-fmt
+    pulumi
+    pulumi-esc
+    pulumiPackages.pulumi-nodejs
+    stripe-cli
   ];
 
   # /usr/libexec/java_home から見えるようにする

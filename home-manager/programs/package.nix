@@ -38,13 +38,8 @@ let
     uv
     typst
     graphviz
-    tex-fmt
-    pulumi
-    pulumi-esc
-    pulumiPackages.pulumi-nodejs
     cloudflared
     tree-sitter
-    stripe-cli
     wireguard-tools
   ];
   # Language server, formatter

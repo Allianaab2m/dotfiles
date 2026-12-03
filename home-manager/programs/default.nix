@@ -11,6 +11,7 @@
     ./git.nix
     ./gh.nix
     ./gpg.nix
+    ./gh-dash.nix
     ./ghostty.nix
     ./herdr.nix
     ./index.nix

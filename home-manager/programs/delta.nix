@@ -6,8 +6,13 @@
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
-    # 構文の色は bat の beryl テーマ（bat.nix）から取る
-    options.features = "beryl";
+    options = {
+      # 構文の色は bat の beryl テーマ（bat.nix）から取る
+      features = "beryl";
+      side-by-side = true;
+      # 折り返しより行番号つきで左右に並べるほうが読みやすい
+      line-numbers = true;
+    };
   };
 
   # 開発中の beryl.vim の clone の生成物を直接指す．scripts/build.lua で再生成すれば switch なしで反映される

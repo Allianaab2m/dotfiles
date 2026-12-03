@@ -4,12 +4,15 @@
   imports = [
     ./cask.nix
     ./git.nix
+    ./omniwm.nix
+    ./ssh.nix
     ./zsh.nix
   ];
 
   home.packages = with pkgs; [
     jdk21
     ibm-plex
+    google-cloud-sdk
   ];
 
   # /usr/libexec/java_home から見えるようにする

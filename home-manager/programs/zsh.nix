@@ -1,4 +1,9 @@
-{ config, dotfiles, ... }:
+{
+  config,
+  dotfiles,
+  hostName,
+  ...
+}:
 {
   # The prompt reads this through config/zsh/gh-pr-status.zsh; the symlink is so
   # it can also be run by hand.
@@ -93,8 +98,8 @@
       gul = "git pull";
       g = "git";
       # 差分を見てから適用するか選ぶ．-H は LocalHostName と flake の名前が違うので明示する
-      sw = "nh darwin switch -H marisa --ask --diff always";
-      up = "nh darwin switch -H marisa -u --ask --diff always";
+      sw = "nh darwin switch -H ${hostName} --ask --diff always";
+      up = "nh darwin switch -H ${hostName} -u --ask --diff always";
     };
   };
 }

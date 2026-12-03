@@ -34,10 +34,8 @@
         user = "Allianaab2m";
       };
     };
-    signing = {
-      # Key は各端末で Yubikey から生成した副鍵を使用する
-      signByDefault = true;
-    };
+    # 鍵と署名プログラムはホストごとに違うので home-manager/hosts/<host>/git.nix で入れる
+    signing.signByDefault = true;
     ignores = [
       ".DS_Store"
     ];

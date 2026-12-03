@@ -1,9 +1,7 @@
-{ ... }:
+{ config, ... }:
 {
-  users.users.alliana.home = "/Users/alliana";
-
+  # primaryUser とそのホームは flake.nix の mkDarwin がホストごとに入れる
   system = {
-    primaryUser = "alliana";
     stateVersion = 5;
     defaults = {
       NSGlobalDomain = {
@@ -41,7 +39,7 @@
         AppleFnUsageType = "Do Nothing";
       };
       screencapture = {
-        location = "/Users/alliana/Pictures/screenshot";
+        location = "${config.users.users.${config.system.primaryUser}.home}/Pictures/screenshot";
         disable-shadow = true;
       };
       controlcenter = {

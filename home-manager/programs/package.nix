@@ -39,7 +39,6 @@ let
     typst
     graphviz
     tex-fmt
-    google-cloud-sdk
     pulumi
     pulumi-esc
     pulumiPackages.pulumi-nodejs

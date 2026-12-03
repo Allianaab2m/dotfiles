@@ -62,34 +62,66 @@
     let
       system = "aarch64-darwin";
       pkgs = nixpkgs.legacyPackages.${system};
+
+      # 公開しないホスト（会社支給の Mac など）は別の private flake から lib.mkDarwin を呼んで組み立てる。
+      # extraInputs はその flake 側の inputs で，モジュールからは inputs.<name> で参照できる
+      mkDarwin =
+        {
+          host,
+          user,
+          darwinModules ? [ ],
+          homeModules ? [ ],
+          extraInputs ? { },
+        }:
+        let
+          allInputs = inputs // extraInputs;
+        in
+        nix-darwin.lib.darwinSystem {
+          specialArgs = {
+            inputs = allInputs;
+          };
+          modules = [
+            ./nix-darwin
+            home-manager.darwinModules.home-manager
+            {
+              system.primaryUser = user;
+              users.users.${user}.home = "/Users/${user}";
+
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                # 既存のファイルとぶつかったら上書きせずに退避する
+                backupFileExtension = "hm-backup";
+                extraSpecialArgs = {
+                  inputs = allInputs;
+                  hostName = host;
+                };
+                sharedModules = [
+                  nix-index-database.homeModules.default
+                  inputs.catppuccin.homeModules.catppuccin
+                ];
+                users.${user}.imports = [ ./home-manager ] ++ homeModules;
+              };
+            }
+          ]
+          ++ darwinModules;
+        };
     in
     {
       formatter.${system} = pkgs.nixfmt;
 
-      # marisa: M3 MacBook Air 13"
-      darwinConfigurations.marisa = nix-darwin.lib.darwinSystem {
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./nix-darwin
-          home-manager.darwinModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              # 既存のファイルとぶつかったら上書きせずに退避する
-              backupFileExtension = "hm-backup";
-              extraSpecialArgs = { inherit inputs; };
-              sharedModules = [
-                nix-index-database.homeModules.default
-                inputs.catppuccin.homeModules.catppuccin
-              ];
-              users.alliana.imports = [
-                ./home-manager
-                ./home-manager/hosts/marisa
-              ];
-            };
-          }
-        ];
+      lib = {
+        inherit mkDarwin;
+      };
+
+      darwinConfigurations = {
+        # marisa: M3 MacBook Air 13"
+        marisa = mkDarwin {
+          host = "marisa";
+          user = "alliana";
+          darwinModules = [ ./nix-darwin/hosts/marisa ];
+          homeModules = [ ./home-manager/hosts/marisa ];
+        };
       };
 
       devShells.${system}.default = pkgs.mkShellNoCC {

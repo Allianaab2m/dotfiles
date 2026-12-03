@@ -2,6 +2,7 @@
 {
   imports = [
     ./brew.nix
+    ./input-sources.nix
     ./nh.nix
     ./omniwm.nix
     ./system.nix

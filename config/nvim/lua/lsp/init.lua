@@ -58,4 +58,5 @@ vim.lsp.enable({
 	"rust_analyzer",
 	"moonbit_lsp",
 	"fallow",
+	-- intellij (Kotlin) は intellij-lsp.nvim が自前で vim.lsp.start するのでここには書かない
 })

@@ -1,6 +1,7 @@
 return {
   "zbirenbaum/copilot.lua",
   cmd = "Copilot",
+  enabled = false,
   event = "InsertEnter",
   opts = {
     -- 候補は ghost text で出し、<Tab> で確定する。<Tab> は blink.cmp の

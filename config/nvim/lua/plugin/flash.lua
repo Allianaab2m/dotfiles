@@ -11,7 +11,9 @@ return {
 	},
 	keys = {
 		{
-			"<CR><CR>",
+			-- Not <CR><CR>: a mapping that starts with <CR> makes a lone <CR>
+			-- wait for a second key, which breaks jumping from quickfix.
+			"gs",
 			mode = { "n", "x", "o" },
 			function()
 				require("flash").jump()

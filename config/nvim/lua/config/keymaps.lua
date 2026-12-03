@@ -5,8 +5,8 @@ local map = vim.keymap.set
 map("n", "<leader>q", "<cmd>tabclose<cr>", { desc = "Close Tab" })
 
 -- Swap :, ;
-map("n", ";", ":")
-map("n", ":", ";")
+map("n", ";", ":", { desc = "Command Line" })
+map("n", ":", ";", { desc = "Repeat Last f/t" })
 
 -- Move to window using the <ctrl> hjkl keys.
 -- Inside herdr these keys belong to herdr-splits.nvim, which crosses the pane
@@ -52,40 +52,65 @@ for key, cmd in pairs(resize_cmds) do
 end
 
 -- jj, JJ, jk, JK => <Esc>
-map("i", "jj", "<Esc>")
-map("i", "JJ", "<Esc>")
-map("i", "jk", "<Esc>")
-map("i", "JK", "<Esc>")
+map("i", "jj", "<Esc>", { desc = "which_key_ignore" })
+map("i", "JJ", "<Esc>", { desc = "which_key_ignore" })
+map("i", "jk", "<Esc>", { desc = "which_key_ignore" })
+map("i", "JK", "<Esc>", { desc = "which_key_ignore" })
 
 -- disable key
-map({ "n", "v" }, "s", "<Nop>")
-map({ "n", "v" }, "S", "<Nop>")
-map("n", "gh", "<Nop>")
-map("n", "gj", "<Nop>")
-map("n", "gk", "<Nop>")
-map("n", "gl", "<Nop>")
+map({ "n", "x" }, "s", "<Nop>", { desc = "which_key_ignore" })
+map({ "n", "x" }, "S", "<Nop>", { desc = "which_key_ignore" })
+map("n", "gh", "<Nop>", { desc = "which_key_ignore" })
+map("n", "gj", "<Nop>", { desc = "which_key_ignore" })
+map("n", "gk", "<Nop>", { desc = "which_key_ignore" })
+map("n", "gl", "<Nop>", { desc = "which_key_ignore" })
 
-map("n", "gH", "H")
-map("n", "gM", "M")
-map("n", "gL", "L")
+map("n", "gH", "H", { desc = "Go to Top of Window" })
+map("n", "gM", "M", { desc = "Go to Middle of Window" })
+map("n", "gL", "L", { desc = "Go to Bottom of Window" })
 
-map("n", "H", "<cmd>bprev<cr>")
-map("n", "L", "<cmd>bnext<cr>")
+-- gf on a URL opens it with the system handler; anything else is a plain gf.
+-- <cfile> stops at ? and &, so the URL is cut out of the line by hand instead.
+map("n", "gf", function()
+	local line = vim.api.nvim_get_current_line()
+	local col = vim.api.nvim_win_get_cursor(0)[2] + 1
+	local init = 1
+	while true do
+		local s, e = line:find("https?://[^%s\"'`<>()%[%]{}]+", init)
+		if not s then
+			return "gf"
+		end
+		local url = line:sub(s, e):gsub("[.,;:!?]+$", "")
+		if col >= s and col < s + #url then
+			vim.schedule(function()
+				local _, err = vim.ui.open(url)
+				if err then
+					vim.notify(err, vim.log.levels.ERROR)
+				end
+			end)
+			return ""
+		end
+		init = e + 1
+	end
+end, { expr = true, desc = "Go to File or Open URL" })
+
+map("n", "H", "<cmd>bprev<cr>", { desc = "Previous Buffer" })
+map("n", "L", "<cmd>bnext<cr>", { desc = "Next Buffer" })
 
 -- Auto indent
 map("n", "i", function()
-	return vim.fn.len(vim.fn.getline(".")) ~= 0 and "i" or '"_cc'
-end, { expr = true, silent = true })
+    return vim.fn.len(vim.fn.getline(".")) ~= 0 and "i" or '"_cc'
+end, { expr = true, silent = true, desc = "Insert (Auto Indent on Blank Line)" })
 map("n", "A", function()
-	return vim.fn.len(vim.fn.getline(".")) ~= 0 and "A" or '"_cc'
-end, { expr = true, silent = true })
+    return vim.fn.len(vim.fn.getline(".")) ~= 0 and "A" or '"_cc'
+end, { expr = true, silent = true, desc = "Append (Auto Indent on Blank Line)" })
 
 -- Split window
-map("n", "ss", "<cmd>split<cr>")
-map("n", "sv", "<cmd>vsplit<cr>")
+map("n", "ss", "<cmd>split<cr>", { desc = "Split Window Below" })
+map("n", "sv", "<cmd>vsplit<cr>", { desc = "Split Window Right" })
 
 -- Terminal mappings
-map("t", "<esc><esc>", "<c-\\><c-n>")
+map("t", "<esc><esc>", "<c-\\><c-n>", { desc = "Exit Terminal Mode" })
 -- Same guard as above: herdr-splits.nvim maps these in terminal mode too, so
 -- that leaving an embedded terminal reaches the neighbouring herdr pane.
 if vim.env.HERDR_ENV ~= "1" then
@@ -98,24 +123,28 @@ map("t", "<C-/>", "<cmd>close<cr>", { desc = "Hide Terminal" })
 map("t", "<c-_>", "<cmd>close<cr>", { desc = "which_key_ignore" })
 
 -- delete w/o yank
-map({ "n", "v" }, "x", '"_x')
-map({ "n", "v" }, "X", '"_d$')
+map({ "n", "x" }, "x", '"_x', { desc = "Delete Char (No Yank)" })
+map({ "n", "x" }, "X", '"_d$', { desc = "Delete to End of Line (No Yank)" })
 
 -- quickfix cclose => <leader>x
-map({ "n", "v" }, "<leader>x", vim.cmd.cclose)
+map({ "n", "x" }, "<leader>x", vim.cmd.cclose, { desc = "Close Quickfix" })
+-- follow Claude Code's edits (lua/config/agent_follow.lua)
+map("n", "<leader>ta", function()
+	require("config.agent_follow").toggle()
+end, { desc = "Toggle Agent Follow" })
 -- redo <C-r> => U
-map("n", "U", "<C-r>")
+map("n", "U", "<C-r>", { desc = "Redo" })
 -- matching bracket % => M
-map("n", "M", "%")
+map("n", "M", "%", { desc = "Go to Matching Bracket" })
 -- keep cursor position after yank in v
-map("x", "y", "mzy`z")
+map("x", "y", "mzy`z", { desc = "Yank (Keep Cursor Position)" })
 
 -- indent in v
-map("x", "<", "<gv")
-map("x", ">", ">gv")
+map("x", "<", "<gv", { desc = "Indent Left (Keep Selection)" })
+map("x", ">", ">gv", { desc = "Indent Right (Keep Selection)" })
 
 -- a operator => 2i
 -- @see https://zenn.dev/vim_jp/articles/2024-06-05-vim-middle-class-features
 for _, quote in ipairs({ '"', "'", "`" }) do
-	vim.keymap.set({ "x", "o" }, "a" .. quote, "2i" .. quote)
+    vim.keymap.set({ "x", "o" }, "a" .. quote, "2i" .. quote, { desc = "Around " .. quote .. " (Inner x2)" })
 end

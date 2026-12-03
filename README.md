@@ -44,6 +44,10 @@ Updates all flake inputs, then switches (zsh abbreviation: `up`).
 nh darwin switch -H marisa -u --ask --diff always
 ```
 
+### Neovim × Claude Code
+
+How Claude Code in a herdr pane follows edits into Neovim, leaves review comments there, and how `ctrl+h/j/k/l` crosses Neovim windows and herdr panes: [docs/agent-editor-integration.md](./docs/agent-editor-integration.md).
+
 ### Garbage collection
 
 `programs.nh.clean` runs `nh clean all` periodically. To run it by hand:

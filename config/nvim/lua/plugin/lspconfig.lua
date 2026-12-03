@@ -59,6 +59,8 @@ local keybind = function(client, bufnr)
 	keyset("n", "gr", Snacks.picker.lsp_references, opts("lsp references"))
 	keyset("n", "gI", Snacks.picker.lsp_implementations, opts("lsp implementations"))
 	keyset("n", "gt", Snacks.picker.lsp_type_definitions, opts("lsp type definitions"))
+	-- godoc.nvim (<leader>fd) は標準ライブラリしか逆引きできないので、自分のコードはこちらで引く
+	keyset("n", "<leader>fs", Snacks.picker.lsp_workspace_symbols, opts("lsp workspace symbols"))
 end
 
 return {

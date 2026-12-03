@@ -17,6 +17,15 @@ vim.api.nvim_create_autocmd("User", {
 				queries = "editors/tree-sitter-emela/queries",
 			},
 		}
+		-- godoc.nvim の表示用。Go のコード部分は injections で go パーサーに渡すので、
+		-- go パーサーも入れておく（:TSInstall go godoc）
+		require("nvim-treesitter.parsers").godoc = {
+			install_info = {
+				url = "https://github.com/fredrikaverpil/tree-sitter-godoc",
+				branch = "main",
+				queries = "queries",
+			},
+		}
 	end,
 })
 return {

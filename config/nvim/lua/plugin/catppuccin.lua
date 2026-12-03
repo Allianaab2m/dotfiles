@@ -7,6 +7,9 @@ return {
 	event = { "UiEnter", "ColorScheme" },
 	opts = {
 		transparent_background = true,
+		integrations = {
+			navic = { enabled = true, custom_bg = "NONE" },
+		},
 		lsp_styles = {
 			virtual_text = {
 				errors = { "italic" },

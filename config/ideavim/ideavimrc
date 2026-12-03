@@ -1,0 +1,144 @@
+" IdeaVim — config/nvim のキー設定を最小構成で移植したもの。
+" 対応表の正本は config/nvim/lua/config/keymaps.lua と lua/config/options.lua。
+"
+" action ID は IntelliJ IDEA 2026.1 の jar から抽出して実在を確認済み。
+" 増やすときは IDE 内で `:actionlist <pattern>` を引くこと（推測で書かない）。
+
+let mapleader = " "
+
+" ---------------------------------------------------------------- options
+" IDE が持つ設定（タブ幅・インデント・折り畳み・backup/swap・listchars）は
+" 移植しない。Code Style 側と二重管理になるため。
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set wrapscan
+set number
+set relativenumber
+set scrolloff=4
+set history=1000
+set undolevels=1000
+set visualbell
+set virtualedit=onemore
+set clipboard=unnamedplus,ideaput
+
+" IdeaVim 固有。J を IDE のスマート結合に、rename を IDE の
+" インライン refactoring UI に載せる。
+set ideajoin
+set idearefactormode=keep
+
+" ---------------------------------------------------------------- plugins
+" IdeaVim 同梱。追加インストール不要。
+set surround
+set commentary
+set matchit
+set highlightedyank
+
+" ------------------------------------------------------------ pure vim map
+" ここは nvim 側と rhs が完全に同じもの。
+
+" Swap :, ;
+nnoremap ; :
+nnoremap : ;
+
+" jj, JJ, jk, JK => <Esc>
+inoremap jj <Esc>
+inoremap JJ <Esc>
+inoremap jk <Esc>
+inoremap JK <Esc>
+
+" disable key
+nnoremap s <Nop>
+vnoremap s <Nop>
+nnoremap S <Nop>
+vnoremap S <Nop>
+nnoremap gh <Nop>
+nnoremap gj <Nop>
+nnoremap gk <Nop>
+nnoremap gl <Nop>
+
+nnoremap gH H
+nnoremap gM M
+nnoremap gL L
+
+" delete w/o yank
+nnoremap x "_x
+vnoremap x "_x
+nnoremap X "_d$
+vnoremap X "_d$
+
+" redo <C-r> => U / matching bracket % => M
+nnoremap U <C-r>
+nnoremap M %
+
+" keep cursor position after yank in v
+xnoremap y mzy`z
+
+" indent in v
+xnoremap < <gv
+xnoremap > >gv
+
+" a operator => 2i
+xmap a" 2i"
+omap a" 2i"
+xmap a' 2i'
+omap a' 2i'
+xmap a` 2i`
+omap a` 2i`
+
+" Auto indent: 空行なら insert 前に行を作り直してインデントを効かせる
+nnoremap <expr> i len(getline('.')) != 0 ? 'i' : '"_cc'
+nnoremap <expr> A len(getline('.')) != 0 ? 'A' : '"_cc'
+
+" ---------------------------------------------------- buffers / splits / tabs
+" IdeaVim は :bnext/:bprevious/:split/:vsplit/:tabclose を ex コマンドとして
+" 実装している（エディタタブ・エディタ分割にマップされる）ので、
+" :action への読み替えは要らず nvim と同じ rhs が使える。
+nnoremap H :bprevious<CR>
+nnoremap L :bnext<CR>
+nnoremap ss :split<CR>
+nnoremap sv :vsplit<CR>
+nnoremap <leader>q :tabclose<CR>
+
+" 分割間の移動。IntelliJ には「方向指定の分割移動」action が無く
+" Next/PrevSplitter しか無いので、h/l だけを割り当てて j/k は捨てる。
+sethandler <C-h> a:vim
+sethandler <C-l> a:vim
+nnoremap <C-h> :action PrevSplitter<CR>
+nnoremap <C-l> :action NextSplitter<CR>
+
+" ------------------------------------------------------------------- lsp
+" gd と gD は同じ action。IntelliJ が declaration と definition を
+" 区別しないため、gD を無反応にするより gd と同じ挙動に寄せる。
+nnoremap K :action ShowHoverInfo<CR>
+nnoremap cr :action RenameElement<CR>
+nnoremap ca :action ShowIntentionActions<CR>
+nnoremap gd :action GotoDeclaration<CR>
+nnoremap gD :action GotoDeclaration<CR>
+nnoremap gr :action ShowUsages<CR>
+nnoremap gI :action GotoImplementation<CR>
+nnoremap gt :action GotoTypeDeclaration<CR>
+
+" ---------------------------------------------------------------- pickers
+nnoremap <leader><Space> :action SearchEverywhere<CR>
+nnoremap <leader>b :action Switcher<CR>
+nnoremap <leader>/ :action FindInPath<CR>
+nnoremap <leader>f :action GotoFile<CR>
+nnoremap <leader>ff :action GotoFile<CR>
+nnoremap <leader>fb :action Switcher<CR>
+nnoremap <leader>fc :action GotoAction<CR>
+nnoremap <leader>fr :action RecentFiles<CR>
+" <leader>fp (Snacks.picker.projects) は対応する action ID が
+" IDE 側に無いため割り当てない。
+
+nnoremap <leader>e :action SelectInProjectView<CR>
+nnoremap <leader>lg :action ActivateCommitToolWindow<CR>
+nnoremap <leader>x :action HideActiveWindow<CR>
+nnoremap <leader>xx :action ActivateProblemsViewToolWindow<CR>
+
+" ------------------------------------------------------------------ flash
+" flash.nvim 相当（<CR><CR> / S）は AceJump プラグインが要る。
+" 入れたら以下 2 行を有効化する。s/S は上で <Nop> にしてあるので衝突しない。
+" nmap <CR><CR> :action AceAction<CR>
+" nmap S :action AceTargetAction<CR>

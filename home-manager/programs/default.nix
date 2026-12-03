@@ -14,6 +14,7 @@
     ./gh-dash.nix
     ./ghostty.nix
     ./herdr.nix
+    ./ideavim.nix
     ./index.nix
     ./jujutsu.nix
     ./karabiner.nix

@@ -9,6 +9,10 @@
   # it can also be run by hand.
   home.file.".local/bin/gh-pr-status".source = dotfiles.link "config/bin/gh-pr-status";
 
+  # mkcert の CA を既定の ~/Library/Application Support から移す。
+  # 未設定のシェルで mkcert を叩くと旧パスに別の CA が作られるので，常に設定しておく
+  home.sessionVariables.CAROOT = "${config.home.homeDirectory}/.local/share/mkcert";
+
   home.sessionPath = [
     # Node や pnpm などの言語ツールチェーンは mise で入れる
     "${config.home.homeDirectory}/.local/share/mise/shims"

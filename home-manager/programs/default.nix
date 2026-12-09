@@ -4,6 +4,7 @@
     ./cava.nix
     ./catppuccin.nix
     ./claude-code.nix
+    ./claude-code-settings.nix
     ./delta.nix
     ./eza.nix
     ./direnv.nix

@@ -7,6 +7,9 @@
   # 同梱の CA に加えて macOS のキーチェーンも信頼する
   home.sessionVariables.CLAUDE_CODE_CERT_STORE = "bundled,system";
 
+  # コミットの Co-Authored-By・PR 本文の Generated with・セッションリンクをすべて付けない（v2.1.281 以降）
+  dotfiles.claudeCode.settings.attribution = false;
+
   home.file.".claude/themes/catppuccin-mocha.json".text = builtins.toJSON {
     name = "Catppuccin Mocha";
     base = "dark";

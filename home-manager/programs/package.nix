@@ -23,7 +23,6 @@ let
     gnupg
     zbar
     ghostscript
-    pure-prompt
     yubikey-manager
     yubico-piv-tool
     openssh

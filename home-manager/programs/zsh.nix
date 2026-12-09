@@ -50,9 +50,9 @@
       export PATH="$PATH:$HOME/.local/bin"
     '';
     initContent = ''
-      autoload -U promptinit; promptinit
-      prompt pure
       source ${dotfiles.root}/config/zsh/gh-pr-status.zsh
+      source ${dotfiles.root}/config/zsh/prompt-dir.zsh
+      source ${dotfiles.root}/config/zsh/dekit-runner.zsh
       function _fzf_cd_ghq() {
         FZF_DEFAULT_OPTS="''${FZF_DEFAULT_OPTS} --reverse --height=50%"
         local root="$(ghq root)"
@@ -79,19 +79,6 @@
       bindkey "^g" _fzf_cd_ghq
 
       [ -f "$HOME/.zsh/plugins/ni/ni.zsh" ] && source "$HOME/.zsh/plugins/ni/ni.zsh"
-
-      # gcloud のプロジェクト ID をプロンプトの右側に出す
-      function gcp_project_id() {
-        local active="$HOME/.config/gcloud/active_config"
-        local conf project_id
-        if [ -f "$active" ]; then
-          conf="$HOME/.config/gcloud/configurations/config_$(<"$active")"
-          [ -f "$conf" ] && project_id=$(awk '/^project/{print $3}' "$conf")
-        fi
-        RPROMPT="''${project_id:+%F{039}$project_id%f}"
-      }
-      autoload -Uz add-zsh-hook
-      add-zsh-hook precmd gcp_project_id
     '';
     zsh-abbr.abbreviations = {
       ga = "git add";

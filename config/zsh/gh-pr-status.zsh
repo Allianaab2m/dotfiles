@@ -1,13 +1,13 @@
-# gh-pr-status — this checkout's PR and its CI, in the pure prompt.
+# gh-pr-status — this checkout's PR and its CI, in the starship prompt.
 #
 # Nothing on the prompt path talks to git or to GitHub: precmd reads one small
 # cache file, and a detached `gh-pr-status refresh` is what pays for the network.
 # TRAPALRM re-reads that file every few seconds, so a check that goes red while
 # you sit at the prompt shows up without pressing enter.
 #
-# The segment is pure's custom suffix (psvar[23]). pure fingerprints the psvars
-# it drew last and redraws when they differ, so filling one in is the whole of
-# the redraw logic — we never call reset-prompt ourselves.
+# The segment reaches starship as an exported GH_PR_STATUS_<colour>, shown by one
+# env_var module per colour (home-manager/programs/starship.nix): env_var has a
+# fixed style, and reading a variable costs starship no fork.
 
 [[ -o interactive ]] || return 0
 [[ -z $GH_PR_STATUS_DISABLE ]] || return 0
@@ -25,6 +25,8 @@ typeset -g _ghpr_dir=${XDG_CACHE_HOME:-$HOME/.cache}/gh-pr-status
 typeset -gA _ghpr_root_of
 typeset -g _ghpr_root= _ghpr_file= _ghpr_text= _ghpr_colour=242
 typeset -gi _ghpr_next=0 _ghpr_active=0 _ghpr_force=0
+# The GH_PR_STATUS_<colour> currently exported, so the next one can unset it.
+typeset -g _ghpr_var=
 
 # Repo root of $PWD, memoised: only the first visit to a directory forks git.
 # Same name mangling as gh-pr-status, which has to agree on the file name.
@@ -44,9 +46,9 @@ _ghpr_locate() {
 	return 0
 }
 
-# True when the visible text changed. $(<file) is read by zsh itself, no fork.
+# $(<file) is read by zsh itself, no fork.
 _ghpr_read() {
-	local prev=$_ghpr_text line= rest
+	local line= rest
 	_ghpr_text= _ghpr_colour=242 _ghpr_next=0
 	[[ -n $_ghpr_file && -r $_ghpr_file ]] && line=$(<$_ghpr_file)
 	if [[ -n $line ]]; then
@@ -55,7 +57,19 @@ _ghpr_read() {
 		_ghpr_text=${rest#* }
 		[[ ${line%% *} == <-> ]] && _ghpr_next=${line%% *}
 	fi
-	[[ $_ghpr_text != $prev ]]
+	return 0
+}
+
+# Hands the segment to starship. True when what it would draw changed.
+_ghpr_export() {
+	local prev=$_ghpr_var:${_ghpr_var:+${(P)_ghpr_var}}
+	[[ -n $_ghpr_var ]] && unset $_ghpr_var
+	_ghpr_var=
+	if [[ -n $_ghpr_text ]]; then
+		_ghpr_var=GH_PR_STATUS_$_ghpr_colour
+		typeset -gx "$_ghpr_var=$_ghpr_text"
+	fi
+	[[ $_ghpr_var:$_ghpr_text != $prev ]]
 }
 
 _ghpr_poll() {
@@ -82,10 +96,14 @@ _ghpr_precmd() {
 	local force=$_ghpr_force
 	_ghpr_active=$EPOCHSECONDS
 	_ghpr_force=0
-	_ghpr_locate || return 0
+	if ! _ghpr_locate; then
+		_ghpr_export
+		return 0
+	fi
 	# _ghpr_read takes the next poll time from the cache, so the preexec hint has
 	# to be re-applied after it.
 	_ghpr_read
+	_ghpr_export
 	(( force )) && _ghpr_next=0
 	_ghpr_poll
 }
@@ -98,24 +116,21 @@ _ghpr_preexec() {
 	esac
 }
 
+# A non-zero return from a TRAP function makes zsh act as if interrupted, so
+# every path here ends in a zero status.
 TRAPALRM() {
 	[[ -n $_ghpr_file ]] || return 0
-	if _ghpr_read; then
-		(( $+functions[prompt_pure_preprompt_render] )) && prompt_pure_preprompt_render
+	_ghpr_read
+	# reset-prompt re-runs starship, which picks up the new variable. zle alone
+	# tells whether the line editor is active, i.e. we are sitting at the prompt.
+	if _ghpr_export && zle; then
+		zle reset-prompt
 	fi
 	_ghpr_poll
-}
-
-prompt_pure_precustom() {
-	[[ -n $_ghpr_text ]] || return 0
-	psvar[23]=$_ghpr_text
-	prompt_pure_colors[custom:suffix]=$_ghpr_colour
 }
 
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _ghpr_precmd
 add-zsh-hook preexec _ghpr_preexec
-# pure renders from its own precmd hook, so ours has to have run by then.
-precmd_functions=(_ghpr_precmd ${precmd_functions:#_ghpr_precmd})
 
 TMOUT=$GH_PR_STATUS_TICK

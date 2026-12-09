@@ -25,6 +25,7 @@
     ./opencode.nix
     ./package.nix
     ./ssh.nix
+    ./starship.nix
     ./vscode.nix
     ./zsh.nix
   ];

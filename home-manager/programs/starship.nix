@@ -26,6 +26,7 @@ in
       format = lib.concatStrings (
         [
           "\${env_var.PROMPT_DIR}"
+          "\${env_var.PROMPT_BRANCH}"
           "$git_state"
           "$git_status"
         ]
@@ -37,17 +38,10 @@ in
           "$character"
         ]
       );
-      # ブランチ名は worktree だと長いので右に置く．幅が足りなければ zsh が右側ごと消す
       # dekit の起動元は config/zsh/dekit-runner.zsh が DEKIT_RUNNER_* に入れる
-      right_format = "$git_branch\${env_var.DEKIT_RUNNER_HERE}\${env_var.DEKIT_RUNNER_ELSEWHERE}\${env_var.DEKIT_RUNNER_STOPPED}$gcloud";
+      right_format = "\${env_var.DEKIT_RUNNER_HERE}\${env_var.DEKIT_RUNNER_ELSEWHERE}\${env_var.DEKIT_RUNNER_STOPPED}$gcloud";
 
       cmd_duration.min_time = 5000;
-      git_branch = {
-        # remote_branch は大抵 branch と同じ名前で長さが倍になるだけなので出さない
-        format = "[$symbol$branch]($style)";
-        truncation_length = 24;
-        truncation_symbol = "…";
-      };
       gcloud = {
         format = "( [$project]($style))";
         style = "39";
@@ -56,17 +50,24 @@ in
       # config/zsh/gh-pr-status.zsh が GH_PR_STATUS_<色> に PR と CI の状態を入れる．
       # env_var は色を変えられないので，色ごとにモジュールを分ける
       env_var =
+        # 頭のアイコンは Nerd Font の GitHub アイコン（U+F09B）
         lib.genAttrs ghPrStatusVars (name: {
           variable = name;
-          format = "[$env_value]($style) ";
+          format = "[ $env_value]($style) ";
           style = lib.removePrefix "GH_PR_STATUS_" name;
         })
         // {
-          # config/zsh/prompt-dir.zsh が作る．worktree でも本来のリポジトリ名から始まる
+          # config/zsh/prompt-dir.zsh が作る．worktree でも本来のリポジトリ名から始まり，その下は頭文字に縮める
           PROMPT_DIR = {
             variable = "PROMPT_DIR";
             format = "[$env_value]($style) ";
             style = "bold cyan";
+          };
+          # 同じく prompt-dir.zsh が作る．長いブランチ名は真ん中を省く
+          PROMPT_BRANCH = {
+            variable = "PROMPT_BRANCH";
+            format = "[$env_value]($style) ";
+            style = "bold purple";
           };
         }
         # 手元の worktree で起動中・別の worktree で起動中・停止中

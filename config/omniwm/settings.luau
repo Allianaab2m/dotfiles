@@ -1351,6 +1351,23 @@ local settings: OmniWMSettings = {
                     },
                 },
             },
+            {
+                id = "33F6D145-EA8F-4AA0-A016-69163F2E4D1F",
+                monitors = {
+                    {
+                        gridColumn = 0,
+                        gridRow = 1,
+                        monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230",
+                        monitorName = "内蔵Retinaディスプレイ",
+                    },
+                    {
+                        gridColumn = 0,
+                        gridRow = 0,
+                        monitorDisplayUUID = "60670A94-D1D1-4808-B490-8E29B5DD3248",
+                        monitorName = "DELL U2724DE",
+                    },
+                },
+            },
         },
         mode = "custom",
     },

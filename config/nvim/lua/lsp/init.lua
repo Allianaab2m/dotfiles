@@ -61,5 +61,6 @@ vim.lsp.enable({
 	"fallow",
 	"jsonls",
 	"buf_ls", -- proto と buf.yaml など。buf 本体は mise でプロジェクトごとに入れる
+	"postgres_lsp", -- 接続先はプロジェクト直下の postgres-language-server.jsonc
 	-- intellij (Kotlin) は intellij-lsp.nvim が自前で vim.lsp.start するのでここには書かない
 })

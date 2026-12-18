@@ -17,6 +17,7 @@
       lua-language-server
       typescript-language-server
       gopls
+      postgres-language-server
       nil
       stylua
       nixfmt

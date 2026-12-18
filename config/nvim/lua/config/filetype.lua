@@ -3,6 +3,7 @@ vim.filetype.add({
 		jax = "help",
 		zon = "zig",
 		mdx = "markdown",
+		emel = "emela",
 	},
 	filename = {
 		[".envrc"] = "sh",

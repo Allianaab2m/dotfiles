@@ -1,5 +1,6 @@
 return {
-	cmd = { "/Users/alliana/.emela/bin/emela", "lsp" },
+	-- install.sh は ~/.emela/bin に入れる。PATH に無いマシンでも起動できるようにフォールバックする
+	cmd = { vim.fn.exepath("emela") ~= "" and vim.fn.exepath("emela") or vim.fn.expand("~/.emela/bin/emela"), "lsp" },
 	filetypes = { "emela" },
 	root_markers = { "Pome.toml", ".git" },
 	on_attach = function(client, bufnr)

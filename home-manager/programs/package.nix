@@ -55,7 +55,6 @@ let
     llm-agents.codex
     llm-agents.herdr
     llm-agents.hunk
-    llm-agents.tuicr
     llm-agents.pi
   ];
 in

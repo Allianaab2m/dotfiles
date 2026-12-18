@@ -51,6 +51,7 @@ let
     typos-lsp
   ];
   llm = with pkgs; [
+    llm-agents.ccusage
     llm-agents.claude-code
     llm-agents.codex
     llm-agents.herdr

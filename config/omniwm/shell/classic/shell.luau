@@ -3,6 +3,7 @@
 --   NowPlaying → media / AudioVideoModule → privacy / 入力メニュー → input-source
 --   WiFi → wifi / Battery（%表示）→ battery / BentoBox → control-center / Clock → clock
 -- ScreenMirroring に当たるウィジェットは無いので，control-center から開く。
+-- ai-budget は AIbar（AI の月額を出していたアプリ）の代わり（shell/widgets/ の自作ウィジェット）。
 -- edge-start / edge-end はバー端の余白用（shell/widgets/ の自作ウィジェット）。
 -- 配色は themes/beryl.luau。書いていないもの（ウィジェット本体，island など）は default/ から引き継ぐ。
 return {
@@ -10,6 +11,7 @@ return {
     leading = { "edge-start", "apple-menu", "app-menu", "omniwm", "workspaces", "scratchpads" },
     center = { "active-window" },
     trailing = {
+        "ai-budget",
         "media",
         "privacy",
         "stats",
@@ -22,6 +24,31 @@ return {
         "control-center",
         "clock",
         "edge-end",
+    },
+    -- バーに収まらないとき，下にあるものから隠れる。ここに無いウィジェットはさらにその後で，
+    -- 端から内側の順に隠れにくい。default の並びのままだと trailing の一番内側の ai-budget が
+    -- 真っ先に消えるので，default の並びを元に自作のものと追加した項目を差し込んでいる
+    priority = {
+        "edge-start",
+        "edge-end",
+        "workspaces",
+        "app-menu",
+        "apple-menu",
+        "clock",
+        "ai-budget",
+        "control-center",
+        "battery",
+        "omniwm",
+        "wifi",
+        "volume",
+        "input-source",
+        "scratchpads",
+        "bluetooth",
+        "privacy",
+        "media",
+        "stats",
+        "weather",
+        "active-window",
     },
     widgets = {
         ["edge-start"] = { width = 16 },

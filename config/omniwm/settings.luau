@@ -191,7 +191,7 @@ local settings: OmniWMSettings = {
         slideWorkspaceSwitches = false,
         systemHyperTrigger = "None",
         updateChecksEnabled = false,
-        workspaceAutoBackAndForth = false,
+        workspaceAutoBackAndForth = true,
         workspaceSwitchWrapAround = true,
     },
     gestures = {
@@ -304,75 +304,75 @@ local settings: OmniWMSettings = {
             id = "assignFocusedWindowToScratchpad.10",
         },
         {
-            binding = "Option+1",
+            binding = "Option+A",
             id = "switchWorkspace.0",
         },
         {
-            binding = "Option+Shift+1",
+            binding = "Option+Shift+A",
             id = "moveToWorkspace.0",
         },
         {
-            binding = "Option+2",
+            binding = "Option+S",
             id = "switchWorkspace.1",
         },
         {
-            binding = "Option+Shift+2",
+            binding = "Option+Shift+S",
             id = "moveToWorkspace.1",
         },
         {
-            binding = "Option+3",
+            binding = "Option+D",
             id = "switchWorkspace.2",
         },
         {
-            binding = "Option+Shift+3",
+            binding = "Option+Shift+D",
             id = "moveToWorkspace.2",
         },
         {
-            binding = "Option+4",
+            binding = "Option+F",
             id = "switchWorkspace.3",
         },
         {
-            binding = "Option+Shift+4",
+            binding = "Option+Shift+F",
             id = "moveToWorkspace.3",
         },
         {
-            binding = "Option+5",
+            binding = "Option+G",
             id = "switchWorkspace.4",
         },
         {
-            binding = "Option+Shift+5",
+            binding = "Option+Shift+G",
             id = "moveToWorkspace.4",
         },
         {
-            binding = "Option+6",
+            binding = "Option+H",
             id = "switchWorkspace.5",
         },
         {
-            binding = "Option+Shift+6",
+            binding = "Option+Shift+H",
             id = "moveToWorkspace.5",
         },
         {
-            binding = "Option+7",
+            binding = "Option+J",
             id = "switchWorkspace.6",
         },
         {
-            binding = "Option+Shift+7",
+            binding = "Option+Shift+J",
             id = "moveToWorkspace.6",
         },
         {
-            binding = "Option+8",
+            binding = "Option+K",
             id = "switchWorkspace.7",
         },
         {
-            binding = "Option+Shift+8",
+            binding = "Option+Shift+K",
             id = "moveToWorkspace.7",
         },
         {
-            binding = "Option+9",
+            binding = "Option+L",
             id = "switchWorkspace.8",
         },
         {
-            binding = "Option+Shift+9",
+            binding = "Option+Shift+L",
             id = "moveToWorkspace.8",
         },
         {
@@ -460,7 +460,7 @@ local settings: OmniWMSettings = {
             id = "switchWorkspace.previous",
         },
         {
-            binding = "Option+H",
+            binding = "Unassigned",
             id = "focus.left",
         },
         {
@@ -472,7 +472,7 @@ local settings: OmniWMSettings = {
             id = "focus.up",
         },
         {
-            binding = "Option+L",
+            binding = "Unassigned",
             id = "focus.right",
         },
         {
@@ -504,11 +504,11 @@ local settings: OmniWMSettings = {
             id = "focusWindowUpOrBottom",
         },
         {
-            binding = "Option+J",
+            binding = "Unassigned",
             id = "focusWindowOrWorkspaceDown",
         },
         {
-            binding = "Option+K",
+            binding = "Unassigned",
             id = "focusWindowOrWorkspaceUp",
         },
         {
@@ -832,7 +832,7 @@ local settings: OmniWMSettings = {
             id = "cycleWindowSecondarySpanBackward",
         },
         {
-            binding = "Option+Shift+F",
+            binding = "Control+Option+Shift+F",
             id = "toggleContainerFullPrimarySpan",
         },
         {
@@ -1196,7 +1196,7 @@ local settings: OmniWMSettings = {
             id = "toggleQuakeTerminal",
         },
         {
-            binding = "Option+Shift+L",
+            binding = "Control+Option+Shift+L",
             id = "toggleWorkspaceLayout",
         },
         {
@@ -1443,6 +1443,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
+            displayName = "A",
             name = "1",
         },
         {
@@ -1451,6 +1452,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
+            displayName = "S",
             name = "2",
         },
         {
@@ -1459,6 +1461,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
+            displayName = "D",
             name = "3",
         },
         {
@@ -1467,6 +1470,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
+            displayName = "F",
             name = "4",
         },
         {
@@ -1475,6 +1479,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "main",
             },
+            displayName = "G",
             name = "5",
         },
         {
@@ -1483,6 +1488,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "secondary",
             },
+            displayName = "H",
             name = "6",
         },
         {
@@ -1491,6 +1497,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "secondary",
             },
+            displayName = "J",
             name = "7",
         },
         {
@@ -1503,6 +1510,7 @@ local settings: OmniWMSettings = {
                 },
                 type = "specificDisplay",
             },
+            displayName = "K",
             name = "8",
         },
         {
@@ -1511,6 +1519,7 @@ local settings: OmniWMSettings = {
             monitorAssignment = {
                 type = "tertiary",
             },
+            displayName = "L",
             name = "9",
         },
     },

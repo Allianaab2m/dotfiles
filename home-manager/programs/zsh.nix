@@ -2,6 +2,7 @@
   config,
   dotfiles,
   hostName,
+  lib,
   ...
 }:
 {
@@ -49,37 +50,47 @@
       typeset -U path
       export PATH="$PATH:$HOME/.local/bin"
     '';
-    initContent = ''
-      source ${dotfiles.root}/config/zsh/gh-pr-status.zsh
-      source ${dotfiles.root}/config/zsh/prompt-dir.zsh
-      source ${dotfiles.root}/config/zsh/dekit-runner.zsh
-      function _fzf_cd_ghq() {
-        FZF_DEFAULT_OPTS="''${FZF_DEFAULT_OPTS} --reverse --height=50%"
-        local root="$(ghq root)"
-        local repo="$(ghq list | fzf --preview="ls -AF --color=always ''${root}/{1}")"
-        local dir="''${root}/''${repo}"
-        [ -n "''${dir}" ] && cd "''${dir}"
-        zle accept-line
-        zle reset-prompt
-      }
+    initContent = lib.mkMerge [
+      # zsh-abbr は起動のたびに $TMPDIR/zsh-job-queue/zsh-abbr/ にジョブを置き，自分が一番古くなるまで待つ．
+      # 起動途中で落ちたシェル（開いた直後に閉じたペインなど）のジョブが残ると，それが古くなるまで
+      # 新しいシェルが待たされる．既定の 30 秒だとハングに見えるので短くする．
+      # 初期化は 1 本 0.1 秒もかからず，10 本同時に開いても 1 秒ほどで終わるので 3 秒で足りる．
+      # 変数は zsh-abbr を読み込むときに読まれるので，プラグインより前（mkOrder 500）に置く
+      (lib.mkOrder 500 ''
+        JOB_QUEUE_TIMEOUT_AGE_SECONDS=3
+      '')
+      ''
+        source ${dotfiles.root}/config/zsh/gh-pr-status.zsh
+        source ${dotfiles.root}/config/zsh/prompt-dir.zsh
+        source ${dotfiles.root}/config/zsh/dekit-runner.zsh
+        function _fzf_cd_ghq() {
+          FZF_DEFAULT_OPTS="''${FZF_DEFAULT_OPTS} --reverse --height=50%"
+          local root="$(ghq root)"
+          local repo="$(ghq list | fzf --preview="ls -AF --color=always ''${root}/{1}")"
+          local dir="''${root}/''${repo}"
+          [ -n "''${dir}" ] && cd "''${dir}"
+          zle accept-line
+          zle reset-prompt
+        }
 
-      clone() {
-        command -v ghq || return 1
-        ghq get --partial blobless "$1"
-        local target
-        target=$(echo "$1" | sed -r 's;https?://[^/]+|\.git$;;')
-        local dir
-        dir=$(ghq list | grep --color=never --fixed-strings "$target")
-        [ -n "$dir" ] && cd "$(ghq root)/$dir" || return
-        git dead
-        git single
-      }
+        clone() {
+          command -v ghq || return 1
+          ghq get --partial blobless "$1"
+          local target
+          target=$(echo "$1" | sed -r 's;https?://[^/]+|\.git$;;')
+          local dir
+          dir=$(ghq list | grep --color=never --fixed-strings "$target")
+          [ -n "$dir" ] && cd "$(ghq root)/$dir" || return
+          git dead
+          git single
+        }
 
-      zle -N _fzf_cd_ghq
-      bindkey "^g" _fzf_cd_ghq
+        zle -N _fzf_cd_ghq
+        bindkey "^g" _fzf_cd_ghq
 
-      [ -f "$HOME/.zsh/plugins/ni/ni.zsh" ] && source "$HOME/.zsh/plugins/ni/ni.zsh"
-    '';
+        [ -f "$HOME/.zsh/plugins/ni/ni.zsh" ] && source "$HOME/.zsh/plugins/ni/ni.zsh"
+      ''
+    ];
     zsh-abbr.abbreviations = {
       ga = "git add";
       gcm = "git commit";

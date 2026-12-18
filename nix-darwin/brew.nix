@@ -7,9 +7,6 @@ let
     # brew-nix だと版を固定するしかなく，本体の自動更新を switch のたびに古い版で上書きしてしまう．
     # cask は auto_updates なので，greedy にしない限り brew upgrade は触らず本体の更新に任せられる
     "raycast"
-    # メニューバーの整理（Ice の後継）．auto_updates なので raycast と同じ理由で brew-nix ではなくここに置く．
-    # 2.x が macOS 15〜26 用．macOS 27 前に cask が 3.x へ移ったら thaw-app/tap/thaw@2 に固定する
-    "thaw"
   ];
   keybind = [
     "karabiner-elements"

@@ -1,0 +1,3 @@
+# settings.luau の shellPermissions.programs（マシンごとの絶対パスを含む承認）を除いてコミットする。
+# フィルタの中身は config/bin/omniwm-settings-clean，登録は home-manager/programs/git.nix
+settings.luau filter=omniwm-settings

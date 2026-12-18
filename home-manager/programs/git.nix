@@ -1,3 +1,4 @@
+{ dotfiles, ... }:
 {
   programs.git = {
     enable = true;
@@ -33,6 +34,8 @@
       ghq = {
         user = "Allianaab2m";
       };
+      # OmniWM の settings.luau から，マシンごとの絶対パスを含む承認を除いてコミットする（config/omniwm/.gitattributes）
+      filter.omniwm-settings.clean = "${dotfiles.root}/config/bin/omniwm-settings-clean";
     };
     # 鍵と署名プログラムはホストごとに違うので home-manager/hosts/<host>/git.nix で入れる
     signing.signByDefault = true;

@@ -1,0 +1,17 @@
+#!/usr/bin/perl
+# git の clean フィルタ（config/omniwm/.gitattributes と home-manager/programs/git.nix で設定）。
+# OmniWM の settings.luau から shellPermissions.programs の中身を除いてコミットさせる。
+#
+# programs は自作ウィジェットの provider（shell/widgets/*/provider.pl など）を実行してよいかの承認で，
+# OmniWM が source に絶対パス（ホームディレクトリ = ユーザー名を含む）を書く。
+# パスはマシンごとに違うので共有しても使えず，公開リポジトリにユーザー名が載るだけなので，
+# 手元のファイルには残したままリポジトリには空で入れる。
+# チェックアウトなどで手元のファイルがリポジトリの版に置き換わると承認も消えるので，
+# そのときはウィジェットの「approve」から承認し直す。
+use strict;
+use warnings;
+
+local $/;
+my $text = <STDIN>;
+$text =~ s/\n( {8})programs = \{\n.*?\n\1\},/\n$1programs = {},/s;
+print $text;

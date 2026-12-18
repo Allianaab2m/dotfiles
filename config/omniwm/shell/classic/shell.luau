@@ -60,5 +60,9 @@ return {
         height = 24,
         fullWidth = true,
         systemStatsButton = false,
+        -- 既定ではバーの地は macOS の半透明の素材で，パレットの色が乗らない。beryl の bg で塗る。
+        -- 文字と強調の色は settings.luau の workspaceBar.textColor / accentColor（設定画面の
+        -- Custom Text Color / Custom Accent Color）で beryl の fg と emerald にしている
+        barFill = "background",
     },
 }

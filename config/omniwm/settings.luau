@@ -1389,6 +1389,12 @@ local settings: OmniWMSettings = {
         showFooter = true,
     },
     workspaceBar = {
+        accentColor = {
+            alpha = 1,
+            blue = 0.6313725490196078,
+            green = 0.7529411764705882,
+            red = 0.1411764705882353,
+        },
         autoHide = false,
         autoHideHideDelayMilliseconds = 0,
         autoHideRevealDelayMilliseconds = 0,
@@ -1419,6 +1425,12 @@ local settings: OmniWMSettings = {
         showLabels = true,
         solidBlackBackground = false,
         systemStatsButton = false,
+        textColor = {
+            alpha = 1,
+            blue = 0.9372549019607843,
+            green = 0.9568627450980393,
+            red = 0.8941176470588236,
+        },
         transparentBackground = false,
         windowLevel = "popup",
         xOffset = 0,

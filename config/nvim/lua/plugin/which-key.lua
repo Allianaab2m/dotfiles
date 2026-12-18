@@ -13,6 +13,7 @@ return {
 			{ "<leader>f", group = "Find" },
 			{ "<leader>k", group = "Kotlin" },
 			{ "<leader>l", group = "Lazygit / LSP" },
+			{ "<leader>m", group = "Markdown" },
 			{ "<leader>n", group = "Test" },
 			{ "<leader>r", group = "Review" },
 			{ "<leader>t", group = "Toggle" },

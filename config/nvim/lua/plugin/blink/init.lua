@@ -33,7 +33,14 @@ return {
         "snippet_forward",
         "fallback",
       },
-      ["<CR>"] = { "accept", "fallback" },
+      ["<CR>"] = {
+        "accept",
+        -- Markdown の箇条書きを続ける。blink がバッファローカルの <CR> を張り直すので ftplugin ではなくここで呼ぶ
+        function()
+          return require("config.markdown_list").cr()
+        end,
+        "fallback",
+      },
       -- 何もないところから補完を開く。プリセットの <C-space> は macOS の入力ソース切り替えに取られる
       ["<C-n>"] = { "select_next", "show" },
     },

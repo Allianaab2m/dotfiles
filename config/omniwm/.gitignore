@@ -1,1 +1,6 @@
 *.corrupt
+# OmniWM が実行中のアプリに合わせて書き直すもの（公式の dotfiles ガイドより）
+.backups/
+.install-*
+omniwm-config.d.luau
+shell/omniwm.d.luau

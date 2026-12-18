@@ -4,7 +4,6 @@
   imports = [
     ./cask.nix
     ./git.nix
-    ./omniwm.nix
     ./ssh.nix
     ./zsh.nix
   ];

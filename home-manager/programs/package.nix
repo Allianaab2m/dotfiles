@@ -34,6 +34,8 @@ let
     # C/C++
     gcc
     go
+    # goimports（conform で Go を整形する。golangci の設定が無いリポジトリ用）
+    gotools
     uv
     typst
     graphviz

@@ -49,7 +49,7 @@ function M.render()
 	if ok then
 		icon, icon_hl = devicons.get_icon(filename, nil, { default = true })
 	end
-	local file = (icon and ("%#" .. icon_hl .. "#" .. icon .. " ") or "") .. "%#WinBar#" .. escape(filename)
+	local file = (icon and ("%#" .. (icon_hl or "WinBar") .. "#" .. icon .. " ") or "") .. "%#WinBar#" .. escape(filename)
 	if vim.bo[buf].modified then
 		file = file .. " %#WarningMsg#●"
 	end

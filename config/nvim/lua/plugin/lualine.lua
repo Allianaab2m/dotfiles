@@ -75,6 +75,7 @@ return {
 				ts = {
 					icon = "",
 					color = "#3178C6",
+					name = "Ts",
 				},
 			},
 			-- U+100000 は PlemolJP35 Console NF に後から足した emela のロゴ（pkgs/plemoljp-nf-emela）

@@ -4,6 +4,8 @@ return {
 	lazy = false,
 	opts = {
 		lazygit = {},
+		-- vim.ui.select を snacks picker に置き換える（overseer の :OverseerRun 等で使う）
+		picker = {},
 	},
 	keys = {
 		{

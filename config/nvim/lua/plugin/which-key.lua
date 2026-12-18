@@ -12,7 +12,7 @@ return {
 			{ "<leader>c", group = "Claude", cond = vim.env.HERDR_ENV == "1" },
 			{ "<leader>f", group = "Find" },
 			{ "<leader>k", group = "Kotlin" },
-			{ "<leader>l", group = "Lazygit" },
+			{ "<leader>l", group = "Lazygit / LSP" },
 			{ "<leader>n", group = "Test" },
 			{ "<leader>r", group = "Review" },
 			{ "<leader>t", group = "Toggle" },

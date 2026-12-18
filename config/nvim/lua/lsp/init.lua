@@ -2,6 +2,8 @@ vim.diagnostic.config({
 	virtual_text = true,
 })
 
+require("config.lsp_doctor") -- :LspDoctor / <leader>li, <leader>lr
+
 local augroup = vim.api.nvim_create_augroup("lsp/init.lua", {})
 
 vim.api.nvim_create_autocmd("LspAttach", {

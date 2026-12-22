@@ -10,6 +10,10 @@ Manage with [Nix](https://nixos.org), [home-manager](https://github.com/nix-comm
 |  --    |   --     | -- |  --    |
 | M3 MacBook Air 13" | marisa | macOS 15.2 (Sequoia) | aarch64-darwin |
 
+## Keyboards
+
+- [Cornix](./keyboards/cornix/)
+
 ## Setup
 
 Install Nix via [DeterminateSystems/nix-installer](https://github.com/DeterminateSystems/nix-installer).

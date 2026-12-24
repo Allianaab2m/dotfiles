@@ -52,6 +52,10 @@ nh darwin switch -H marisa -u --ask --diff always
 
 How Claude Code in a herdr pane follows edits into Neovim, leaves review comments there, and how `ctrl+h/j/k/l` crosses Neovim windows and herdr panes: [docs/agent-editor-integration.md](./docs/agent-editor-integration.md).
 
+### Nixvim (trial)
+
+A Nixvim port of the Neovim config, runnable next to the regular `nvim`: `nix run .#nixvim`. See [nixvim/README.md](./nixvim/README.md).
+
 ### Garbage collection
 
 `programs.nh.clean` runs `nh clean all` periodically. To run it by hand:

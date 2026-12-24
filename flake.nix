@@ -46,6 +46,9 @@
       url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # nixpkgs は揃えない．Nixvim は自分の lock の nixpkgs でしか検証されておらず，
+    # 版がずれるとプラグインの module が合わなくなる
+    nixvim.url = "github:nix-community/nixvim";
   };
 
   outputs =
@@ -106,9 +109,28 @@
           ]
           ++ darwinModules;
         };
+
+      nixvimConfiguration = inputs.nixvim.lib.evalNixvim {
+        inherit system;
+        modules = [
+          ./nixvim
+          (
+            { pkgs, lib, ... }:
+            {
+              nixpkgs.config.allowUnfree = true;
+              _module.args.extraVimPlugins = import ./nixvim/pkgs/plugins.nix { inherit pkgs lib; };
+            }
+          )
+        ];
+      };
     in
     {
       formatter.${system} = pkgs.nixfmt;
+
+      # Nixvim 版の Neovim（移行中）．`nix run .#nixvim` で，常用の nvim に触らずに試せる
+      packages.${system}.nixvim = nixvimConfiguration.config.build.package;
+      # 設定のエラー無しで起動できるかを確かめる
+      checks.${system}.nixvim = nixvimConfiguration.config.build.test;
 
       lib = {
         inherit mkDarwin;

@@ -71,17 +71,18 @@ in
           };
         }
         # 手元の worktree で起動中・別の worktree で起動中・停止中
-        // lib.mapAttrs
-          (name: style: {
-            variable = name;
-            format = " [$env_value]($style)";
-            inherit style;
-          })
-          {
-            DEKIT_RUNNER_HERE = "green";
-            DEKIT_RUNNER_ELSEWHERE = "bold yellow";
-            DEKIT_RUNNER_STOPPED = "242";
-          };
+        //
+          lib.mapAttrs
+            (name: style: {
+              variable = name;
+              format = " [$env_value]($style)";
+              inherit style;
+            })
+            {
+              DEKIT_RUNNER_HERE = "green";
+              DEKIT_RUNNER_ELSEWHERE = "bold yellow";
+              DEKIT_RUNNER_STOPPED = "242";
+            };
     };
   };
 }

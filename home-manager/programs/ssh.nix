@@ -2,6 +2,6 @@
 {
   programs.ssh = {
     enable = true;
-    enableDefaultConfig = false;   # 古い既定値を入れない
+    enableDefaultConfig = false; # 古い既定値を入れない
   };
 }

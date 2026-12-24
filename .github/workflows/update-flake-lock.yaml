@@ -13,7 +13,55 @@ concurrency:
   group: update-flake-lock
 
 jobs:
+  # 新しい input のコードを eval するので，書き込み権限を渡さない
   update:
+    runs-on: ubuntu-latest
+    outputs:
+      lock: ${{ steps.lock.outputs.lock }}
+      body: ${{ steps.diff.outputs.body }}
+    env:
+      NIX_CONFIG: |
+        access-tokens = github.com=${{ github.token }}
+        allow-import-from-derivation = false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: nixbuild/nix-quick-install-action@2c9db80fb984ceb1bcaa77cdda3fdf8cfba92035 # v34
+
+      - name: Update flake.lock
+        id: lock
+        shell: bash # pipefail を効かせる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp flake.lock "$RUNNER_TEMP/old.lock"
+          .github/scripts/update-inputs.sh
+          eof=$(uuidgen)
+          { echo "lock<<$eof"; cat flake.lock; echo "$eof"; } >> "$GITHUB_OUTPUT"
+
+      - name: Describe the changes
+        id: diff
+        shell: bash
+        run: |
+          versions() {
+            nix eval --json "$1#darwinConfigurations.marisa.config" \
+              --apply "$(cat .github/scripts/package-versions.nix)"
+          }
+          versions "git+file://$PWD?rev=$GITHUB_SHA&shallow=1" > "$RUNNER_TEMP/old.json"
+          # 新しい lock で eval が落ちても PR は作り，check の失敗として見せる
+          versions . > "$RUNNER_TEMP/new.json" || : > "$RUNNER_TEMP/new.json"
+          .github/scripts/flake-diff.sh "$RUNNER_TEMP/old.lock" flake.lock \
+            "$RUNNER_TEMP/old.json" "$RUNNER_TEMP/new.json" | tee "$RUNNER_TEMP/body.md"
+          eof=$(uuidgen)
+          { echo "body<<$eof"; cat "$RUNNER_TEMP/body.md"; echo "$eof"; } >> "$GITHUB_OUTPUT"
+
+  # 書き込み権限はここだけ．Nix は動かさない
+  pull-request:
+    needs: update
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,42 +69,26 @@ jobs:
     outputs:
       operation: ${{ steps.pr.outputs.pull-request-operation }}
       sha: ${{ steps.pr.outputs.pull-request-head-sha }}
-    env:
-      NIX_CONFIG: |
-        access-tokens = github.com=${{ github.token }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
-      - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v34
-
-      - name: Update flake.lock and describe the changes
-        shell: bash # pipefail を効かせる
-        run: |
-          versions() {
-            nix eval --json .#darwinConfigurations.marisa.config \
-              --apply "$(cat .github/scripts/package-versions.nix)"
-          }
-          cp flake.lock "$RUNNER_TEMP/old.lock"
-          versions > "$RUNNER_TEMP/old.json"
-          nix flake update
-          # 新しい lock で eval が落ちても PR は作り，check の失敗として見せる
-          versions > "$RUNNER_TEMP/new.json" || : > "$RUNNER_TEMP/new.json"
-          .github/scripts/flake-diff.sh "$RUNNER_TEMP/old.lock" flake.lock \
-            "$RUNNER_TEMP/old.json" "$RUNNER_TEMP/new.json" | tee "$RUNNER_TEMP/body.md"
+      - name: Write flake.lock
+        env:
+          LOCK: ${{ needs.update.outputs.lock }}
+        run: printf '%s\n' "$LOCK" > flake.lock
 
       - name: Create pull request
         id: pr
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: update-flake-lock
           add-paths: flake.lock
           commit-message: "chore(flake): update inputs"
           title: "chore(flake): update inputs"
-          body-path: ${{ runner.temp }}/body.md
+          body: ${{ needs.update.outputs.body }}
           delete-branch: true
 
       # main の ruleset で flake / eval と flake / fmt を必須にしてあることが前提．
@@ -70,11 +102,11 @@ jobs:
         run: gh pr merge "$PR_URL" --auto --squash --body "[skip ci]"
 
   check:
-    needs: update
-    if: needs.update.outputs.operation == 'created' || needs.update.outputs.operation == 'updated'
+    needs: pull-request
+    if: needs.pull-request.outputs.operation == 'created' || needs.pull-request.outputs.operation == 'updated'
     permissions:
       contents: read
       statuses: write
     uses: ./.github/workflows/check.yaml
     with:
-      sha: ${{ needs.update.outputs.sha }}
+      sha: ${{ needs.pull-request.outputs.sha }}

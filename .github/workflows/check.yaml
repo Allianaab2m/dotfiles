@@ -1,9 +1,11 @@
 name: Check flake
 
 on:
+  # GITHUB_TOKEN で作った PR では pull_request の実行が承認待ちになり，merge で失敗扱いになる．
+  # 毎日の flake.lock だけの PR はここで拾わず，update-flake-lock.yaml から直接呼ぶ．
   pull_request:
-  # GITHUB_TOKEN で作った PR では pull_request の実行が承認待ちになるので，
-  # update-flake-lock.yaml から直接呼ぶ．
+    paths-ignore:
+      - "flake.lock"
   workflow_call:
     inputs:
       sha:
@@ -12,45 +14,61 @@ on:
 
 permissions:
   contents: read
-  statuses: write
+
+env:
+  SHA: ${{ inputs.sha || github.event.pull_request.head.sha }}
 
 jobs:
+  # 新しい input のコードを動かす job には，書き込み権限を渡さない
   check:
     # aarch64-darwin の設定も eval だけなら Linux でできる
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: eval
-            run: nix eval --raw .#darwinConfigurations.marisa.system.drvPath
-          - name: fmt
-            run: git ls-files -z '*.nix' | xargs -0 nix run --inputs-from . nixpkgs#nixfmt -- --check
+    outputs:
+      eval: ${{ steps.eval.outcome }}
+      fmt: ${{ steps.fmt.outcome }}
     env:
       NIX_CONFIG: |
         access-tokens = github.com=${{ github.token }}
+        allow-import-from-derivation = false
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ inputs.sha || github.event.pull_request.head.sha }}
+          ref: ${{ env.SHA }}
           persist-credentials: false
 
       - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v34
+        uses: nixbuild/nix-quick-install-action@2c9db80fb984ceb1bcaa77cdda3fdf8cfba92035 # v34
 
-      - name: Run ${{ matrix.name }}
-        run: ${{ matrix.run }}
+      - name: Evaluate darwinConfigurations
+        id: eval
+        run: nix eval --raw .#darwinConfigurations.marisa.system.drvPath
 
-      # main の ruleset はこの status を必須にする．job の check は呼び出し元の PR に載らない．
-      - name: Report commit status
+      - name: Check formatting
+        id: fmt
         if: always()
+        run: git ls-files -z '*.nix' | xargs -0 nix run --inputs-from . nixpkgs#nixfmt -- --check
+
+  # main の ruleset はこの status を必須にする．job の check は呼び出し元の PR に載らない．
+  report:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Report commit statuses
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ inputs.sha || github.event.pull_request.head.sha }}
-          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
-          CONTEXT: flake / ${{ matrix.name }}
+          EVAL: ${{ needs.check.outputs.eval }}
+          FMT: ${{ needs.check.outputs.fmt }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
-            -f state="$STATE" -f context="$CONTEXT" \
-            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          report() {
+            state=failure
+            if [ "$2" = success ]; then state=success; fi
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+              -f state="$state" -f context="flake / $1" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          }
+          report eval "$EVAL"
+          report fmt "$FMT"

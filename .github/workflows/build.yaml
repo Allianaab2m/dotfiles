@@ -7,18 +7,21 @@ on:
     paths:
       - "**.nix"
       - "flake.lock"
+  # flake.lock だけの PR は update-flake-lock.yaml が毎日作る．ここで拾うと承認待ちのまま失敗扱いになる．
   pull_request:
     paths:
       - "**.nix"
-      - "flake.lock"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: macos-15
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Setup Nix
         uses: ./.github/actions/setup-nix

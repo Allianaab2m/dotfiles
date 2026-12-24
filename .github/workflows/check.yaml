@@ -1,0 +1,56 @@
+name: Check flake
+
+on:
+  pull_request:
+  # GITHUB_TOKEN で作った PR では pull_request の実行が承認待ちになるので，
+  # update-flake-lock.yaml から直接呼ぶ．
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  check:
+    # aarch64-darwin の設定も eval だけなら Linux でできる
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: eval
+            run: nix eval --raw .#darwinConfigurations.marisa.system.drvPath
+          - name: fmt
+            run: git ls-files -z '*.nix' | xargs -0 nix run --inputs-from . nixpkgs#nixfmt -- --check
+    env:
+      NIX_CONFIG: |
+        access-tokens = github.com=${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.sha || github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: nixbuild/nix-quick-install-action@v34
+
+      - name: Run ${{ matrix.name }}
+        run: ${{ matrix.run }}
+
+      # main の ruleset はこの status を必須にする．job の check は呼び出し元の PR に載らない．
+      - name: Report commit status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha || github.event.pull_request.head.sha }}
+          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+          CONTEXT: flake / ${{ matrix.name }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+            -f state="$STATE" -f context="$CONTEXT" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -23,7 +23,8 @@
 ## Files
 
 - `cornix.vil` — Vial の書き出し。Vial の Load / Save でこのファイルを直接開く・上書きする
-- `keymap.svg` — `cornix.vil` から生成した図。手で編集しない
+- `layout.json` — キーの物理配置（Vial がキーボードから読み出す定義。ファームウェア V1.12）。図はこの上に描く
+- `keymap.svg` — `cornix.vil` と `layout.json` から生成した図。手で編集しない
 - `render.py` — 図を描き直すスクリプト
 
 `cornix.vil` を保存し直したら、図も描き直す。

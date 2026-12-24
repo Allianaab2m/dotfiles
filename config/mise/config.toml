@@ -9,6 +9,9 @@ deno = "latest"
 bun = "latest"
 "npm:fallow" = "latest"
 wasmtime = "50.0.0"
+hk = "2.15.0"
+"github:emela-lang/emela" = "latest"
+"github:emela-lang/cidery" = "0.1.0"
 
 [settings]
 
